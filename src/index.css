@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+/* 
+  ===========================================
+  1. Tailwind v4 主题配置 (按照要求映射)
+  ===========================================
+*/
+@theme {
+  /* 字体配置 (Clash Grotesk / Satoshi / Manrope) */
+  --font-display: "Clash Grotesk", system-ui, sans-serif;
+  --font-body: "Satoshi", system-ui, sans-serif;
+  --font-ui: "Manrope", system-ui, sans-serif;
+
+  /* 核心颜色映射 */
+  --color-primary: var(--th-primary);
+  --color-primary-hover: var(--th-primary-hover);
+  --color-primary-active: var(--th-primary-active);
+  /* 主题色底上的文字：必须为浅色（shadcn Button/Badge default 使用 text-primary-foreground） */
+  --color-primary-foreground: var(--text-on-primary);
+
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-main);
+  
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--text-main);
+
+  --color-popover: var(--bg-popover);
+  --color-popover-foreground: var(--text-main);
+
+  --color-border: var(--border-neutral);
+  --color-input: var(--border-neutral);
+  --color-ring: var(--th-primary);
+
+  /* 文字颜色映射 */
+  --color-muted: var(--bg-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-secondary-foreground: var(--text-secondary);
+
+  /* 增加一个 hover 边框色变量 */
+  --color-border-hover: var(--border-hover);
+}
+
+/* 
+  ===========================================
+  2. 颜色系统（亮色）
+  使用 CSS Variables 统一管理
+  ===========================================
+*/
+@layer base {
+  :root {
+    /* 背景色: 亮色模式默认柔和米白 #FAF9F6 */
+    --bg-page: #FAF9F6; 
+    --bg-card: #FFFFFF;
+    --bg-popover: #FFFFFF;
+    --bg-muted: #F4F4F5;
+
+    /* 主题色 (Primary): #ff5a12 (橙色) */
+    --th-primary: #ff5a12;
+    --th-primary-hover: #e04e10;
+    --th-primary-active: #c9440d;
+    /* 主题色实底上的文字（与 --color-primary-foreground 对应） */
+    --text-on-primary: #ffffff;
+
+    /* 文字颜色: 主文字 #212121, 正文/次要文字 #424242 / #666666 */
+    --text-main: #212121;
+    --text-secondary: #424242;
+    --text-muted: #666666;
+
+    /* 中性色: 边框 #E5E5E5 */
+    --border-neutral: #E5E5E5;
+    --border-hover: #D4D4D4;
+
+    --radius: 0.75rem; /* 12px-16px */
+  }
+}
+
+/* 
+  ===========================================
+  3. 布局与全局样式 (Mobile-first)
+  ===========================================
+*/
+@layer base {
+  * {
+    @apply border-border transition-colors duration-200;
+  }
+  body {
+    @apply bg-background text-foreground font-body font-normal;
+    /* 移动端正文字体不小于 16px */
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* 标题字体 Clash Grotesk */
+  h1, h2, h3, h4 {
+    @apply font-display font-bold tracking-tight text-balance;
+  }
+  
+  /* 按钮/UI 字体 Manrope */
+  button, .ui-font {
+    @apply font-ui;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+}
+
+/* 
+  ===========================================
+  4. 辅助样式
+  ===========================================
+*/
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-p-top { padding-top: var(--safe-top); }
+.safe-area-p-bottom { padding-bottom: var(--safe-bottom); }
+
+/* Meme 页：穹顶资源加载前启动动画 */
+@keyframes meme-boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.meme-boot-ring {
+  animation: meme-boot-spin 2.1s linear infinite;
+}
+.meme-boot-ring--rev {
+  animation-duration: 1.45s;
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meme-boot-ring {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+
+/* 玻璃质感辅助类 */
+.glass-effect {
+  @apply backdrop-blur-md;
+}
+
+/* 统一的 Hover 边框变色效果类 */
+.hover-border {
+  @apply hover:border-border-hover;
+}
+
+/* DomeGallery：展开时锁定背景滚动 */
+body.dg-scroll-lock {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+/* 巨鲸页 · 趋势洞察：双轨无缝右→左循环（translate -50% = 一整组卡片宽度） */
+@keyframes insight-marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.insight-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+}
+
+.insight-marquee-track.insight-marquee-animate {
+  animation: insight-marquee-x 60s linear infinite;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .insight-marquee-wrap:hover .insight-marquee-track.insight-marquee-animate {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-marquee-track.insight-marquee-animate {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* StarBorder：主题色流动星光边框（订阅页推荐档等） */
+@keyframes star-movement-bottom {
+  0% {
+    transform: translate(0%, 0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-100%, 0%);
+    opacity: 0;
+  }
+}
+
+@keyframes star-movement-top {
+  0% {
+    transform: translate(0%, 0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(100%, 0%);
+    opacity: 0;
+  }
+}
+
+.star-border-anim-bottom {
+  animation: star-movement-bottom linear infinite alternate;
+}
+
+.star-border-anim-top {
+  animation: star-movement-top linear infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-border-anim-bottom,
+  .star-border-anim-top {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* 订阅页中间档：荧光橙描边闪烁 */
+@keyframes fluoro-border-flash {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(255, 90, 18, 0.55));
+  }
+  50% {
+    opacity: 0.38;
+    filter: drop-shadow(0 0 4px rgba(255, 90, 18, 0.25));
+  }
+}
+
+.fluoro-border-flash {
+  animation: fluoro-border-flash 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluoro-border-flash {
+    animation: none;
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(255, 90, 18, 0.35));
+  }
+}
+
+/* 顶栏「登录」图标：轻微横向示意（非主题色按钮上） */
+@keyframes nav-login-icon-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  55% {
+    transform: translateX(2px);
+  }
+}
+
+.animate-nav-login-icon {
+  animation: nav-login-icon-nudge 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nav-login-icon {
+    animation: none;
+  }
+}

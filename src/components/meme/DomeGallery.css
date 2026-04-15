@@ -1,0 +1,438 @@
+.sphere-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  --radius: 500px; /* 减小半径 */
+  --segments-x: 32;
+  --segments-y: 18; /* 调整垂直段数以匹配水平密度 */
+  --viewer-pad: 48px;
+  --circ: calc(var(--radius) * 3.14159);
+  --rot-y: calc((360deg / var(--segments-x)) / 2);
+  --rot-x: calc((360deg / var(--segments-y)) / 2);
+  --item-width: calc(var(--circ) / var(--segments-x));
+  --item-height: calc(var(--circ) / var(--segments-y));
+  overflow: visible;
+}
+
+.sphere-root * {
+  box-sizing: border-box;
+}
+
+.sphere,
+.item,
+.item__image {
+  transform-style: preserve-3d;
+}
+
+main.sphere-main {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: transparent;
+}
+
+.stage {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: calc(var(--radius) * 2);
+  perspective-origin: 50% 50%;
+  contain: layout paint size;
+  z-index: 1;
+}
+
+.sphere {
+  width: 0;
+  height: 0;
+  position: relative;
+  transform: translateZ(calc(var(--radius) * -1));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.overlay,
+.overlay--blur {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.overlay {
+  /* 使用主题背景色变量，实现亮暗自动适配 */
+  background-image: radial-gradient(circle at center, transparent 30%, var(--bg-page) 100%);
+}
+
+.overlay--blur {
+  -webkit-mask-image: radial-gradient(circle at center, transparent 70%, black 90%);
+  mask-image: radial-gradient(circle at center, transparent 70%, black 90%);
+  backdrop-filter: blur(3px);
+}
+
+.item {
+  width: calc(var(--item-width) * var(--item-size-x));
+  height: calc(var(--item-width) * var(--item-size-x)); /* 强制高度等于宽度，实现正方形 */
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  backface-visibility: hidden;
+  transition: transform 300ms;
+  transform: translate(-50%, -50%)
+    rotateY(calc(var(--rot-y) * (var(--offset-x) + ((var(--item-size-x) - 1) / 2)) + var(--rot-y-delta, 0deg)))
+    rotateX(calc(var(--rot-x) * (var(--offset-y) - ((var(--item-size-y) - 1) / 2)) + var(--rot-x-delta, 0deg)))
+    translateZ(var(--radius));
+}
+
+.item__image {
+  position: absolute;
+  display: block;
+  inset: 1px;
+  border-radius: var(--tile-radius, 12px);
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: transform 300ms;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  pointer-events: auto;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.item__image:focus {
+  outline: none;
+}
+
+.item__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  backface-visibility: hidden;
+  filter: var(--image-filter, none);
+}
+
+.viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--viewer-pad);
+}
+
+.viewer .frame {
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--enlarge-radius, 32px);
+  display: flex;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .viewer .frame {
+    height: auto;
+    width: 100%;
+  }
+}
+
+.viewer .scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+
+.sphere-root[data-enlarging='true'] .viewer .scrim {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.viewer .enlarge {
+  position: absolute;
+  z-index: 35;
+  max-width: min(400px, 92vw);
+  max-height: min(540px, 76dvh);
+  border-radius: var(--enlarge-radius, 32px);
+  overflow: hidden;
+  transition:
+    transform 500ms ease,
+    opacity 500ms ease;
+  transform-origin: top left;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  pointer-events: auto;
+}
+
+.enlarge-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.enlarge-hero {
+  flex: 0 0 auto;
+  min-height: 100px;
+  max-height: min(20vh, 156px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 18px 8px;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse 85% 75% at 50% 25%, rgba(0, 0, 0, 0.05), var(--bg-muted));
+}
+
+.enlarge-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-neutral);
+  background: color-mix(in srgb, var(--bg-card) 82%, transparent);
+  color: var(--text-main);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.enlarge-close:hover {
+  background: color-mix(in srgb, var(--bg-muted) 90%, var(--th-primary) 8%);
+  border-color: var(--border-hover);
+}
+
+.item__image--reference {
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border-radius: var(--tile-radius, 12px);
+}
+
+.viewer .enlarge img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  filter: var(--image-filter, none);
+}
+
+.sphere-root .enlarge-closing img {
+  filter: var(--image-filter, none);
+}
+
+.edge-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bg-page));
+}
+
+.edge-fade--top {
+  top: 0;
+  transform: rotate(180deg);
+}
+
+.edge-fade--bottom {
+  bottom: 0;
+}
+
+.tile-label {
+  position: absolute;
+  bottom: 12px;
+  left: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  padding: 6px 4px;
+  border-radius: 12px;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column; /* 换行显示 */
+  align-items: center;
+  justify-content: center;
+  color: white;
+  gap: 2px;
+  line-height: 1;
+  font-weight: bold;
+}
+
+.tile-label .up { color: #22c55e; }
+.tile-label .down { color: #ef4444; }
+
+.meme-enlarge-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 12px 14px 14px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-top: 1px solid var(--border-neutral);
+}
+
+.meme-enlarge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.meme-enlarge-symbol {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--text-main);
+}
+
+.meme-enlarge-chip {
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-neutral);
+}
+
+.meme-enlarge-priceblk {
+  text-align: right;
+}
+
+.meme-enlarge-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.meme-enlarge-change {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.meme-enlarge-change.is-up {
+  color: #22c55e;
+}
+
+.meme-enlarge-change.is-down {
+  color: #ef4444;
+}
+
+.meme-enlarge-smart {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-neutral);
+}
+
+.meme-enlarge-smart-label {
+  opacity: 0.85;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+}
+
+.meme-enlarge-smart-text {
+  color: var(--text-secondary);
+}
+
+.meme-enlarge-win {
+  margin-top: 8px;
+  color: var(--text-main);
+}
+
+.meme-enlarge-metrics {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.meme-enlarge-metric {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: center;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-neutral);
+}
+
+.meme-enlarge-metric-label {
+  opacity: 0.75;
+  color: var(--text-muted);
+}
+
+.meme-enlarge-metric-value {
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--text-main);
+}
+
+.meme-enlarge-pressure {
+  color: #fbbf24;
+}
+
+.meme-enlarge-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.meme-enlarge-btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: 12px;
+  border: 0;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.meme-enlarge-btn--primary {
+  background: #22c55e;
+  color: #0a0a0a;
+}
+
+.meme-enlarge-btn--secondary {
+  background: #3b82f6;
+  color: #fff;
+  font-weight: 700;
+}
