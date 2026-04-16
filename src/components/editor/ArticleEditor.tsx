@@ -28,10 +28,25 @@ import { MarkdownSourceView } from './MarkdownSourceView';
 import { ArticleRenderer } from '../renderer/ArticleRenderer';
 import { useTranslation } from 'react-i18next';
 import type {
-  ArticleBlock, TokenCardAttrs, PriceChartAttrs, OnchainPanelAttrs, SignalCardAttrs,
-  PortfolioAttrs, ContractInfoAttrs, NftCardAttrs, YieldCalcAttrs,
-  FearGreedAttrs, FundingRateAttrs, LiquidationMapAttrs, WhaleTrackerAttrs,
-} from '@/types/article';
+  ArticleBlock,
+  ArticleBlockType,
+  TokenCardAttrs,
+  PriceChartAttrs,
+  OnchainPanelAttrs,
+  SignalCardAttrs,
+  PortfolioAttrs,
+  ContractInfoAttrs,
+  NftCardAttrs,
+  YieldCalcAttrs,
+  FearGreedAttrs,
+  FundingRateAttrs,
+  LiquidationMapAttrs,
+  WhaleTrackerAttrs,
+} from '@/types/article'
+
+type EditorCommandsWithPaywall = {
+  insertPaywall: () => boolean
+}
 
 const WEB3_BLOCK_TYPES = [
   'tokenCard', 'priceChart', 'onchainPanel', 'signalCard',
@@ -151,7 +166,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
     return () => { editor.off('update', onUpdate); };
   }, [editor]);
 
-  // Auto-save to localStorage
+  // Auto-save to localStorage（editor 仅闭包读取，避免把 editor 放进依赖导致定时器反复重置）
   useEffect(() => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     autoSaveTimerRef.current = setTimeout(() => {
@@ -171,9 +186,10 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
     return () => {
       if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     };
-  }, [title, web3Blocks, tags, coverImage, summary]); // editor ref is stable after init, read via closure
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, web3Blocks, tags, coverImage, summary]);
 
-  // Load draft on mount
+  // Load draft on mount（仅在 editor 就绪且非「带初始稿」编辑时跑一次）
   useEffect(() => {
     if (initialTitle || initialBlocks.length > 0) return;
     try {
@@ -190,6 +206,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
         if (draft.summary) setSummary(draft.summary);
       }
     } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor]);
 
   const handleSetMode = useCallback((newMode: 'wysiwyg' | 'markdown' | 'preview') => {
@@ -296,21 +313,21 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
         alert(t('article.editor.alert.single_paywall'));
         return;
       }
-      (editor.commands as any).insertPaywall();
+      ;(editor.commands as unknown as EditorCommandsWithPaywall).insertPaywall()
       return;
     }
 
     // Web3 blocks
     const newBlock: ArticleBlock = {
       id: genBlockId(),
-      type: type as any,
+      type: type as ArticleBlockType,
       access: 'free',
       attrs: getDefaultAttrs(type),
-    };
+    }
     setWeb3Blocks((prev) => [...prev, newBlock]);
-  }, [editor, web3Blocks]);
+  }, [editor, t]);
 
-  const getDefaultAttrs = (type: string): Record<string, any> => {
+  const getDefaultAttrs = (type: string): ArticleBlock['attrs'] => {
     switch (type) {
       case 'tokenCard': return { symbol: '' } as TokenCardAttrs;
       case 'priceChart': return { symbol: '', interval: '1d', chartType: 'candlestick' } as PriceChartAttrs;
@@ -338,7 +355,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({
     handleInsertBlock(type);
   }, [editor, handleInsertBlock]);
 
-  const updateWeb3Block = useCallback((blockId: string, attrs: Record<string, any>) => {
+  const updateWeb3Block = useCallback((blockId: string, attrs: ArticleBlock['attrs']) => {
     setWeb3Blocks((prev) => prev.map((b) => b.id === blockId ? { ...b, attrs } : b));
   }, []);
 

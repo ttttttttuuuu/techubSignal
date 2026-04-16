@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp'
 import { toast } from 'sonner'
 import {
@@ -18,7 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { cn } from '@/lib/utils'
-import { LogIn, UserPlus } from 'lucide-react'
+import { LockOpenIcon, UserRoundPlusIcon } from 'lucide-animated'
 
 const PAGE_BG = 'bg-[#faf9f6]'
 
@@ -34,6 +34,17 @@ function isValidEmail(v: string) {
 
 function isValidPasswordRule(v: string) {
   return v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v)
+}
+
+/** 登录/注册成功后仅允许站内相对路径回跳，防止开放重定向 */
+function getPostAuthPath(state: unknown): string {
+  const from =
+    typeof state === 'object' && state !== null && 'from' in state
+      ? (state as { from?: unknown }).from
+      : undefined
+  if (typeof from !== 'string' || !from.startsWith('/')) return '/'
+  if (from.startsWith('//') || from.includes('://')) return '/'
+  return from
 }
 
 function AuthHeroImage({ className }: { className?: string }) {
@@ -59,6 +70,8 @@ function AuthHeroImage({ className }: { className?: string }) {
 export default function AuthPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
+  const postAuthPath = useMemo(() => getPostAuthPath(location.state), [location.state])
 
   const [termsOpen, setTermsOpen] = useState(false)
   const [view, setView] = useState<'login' | 'register'>('login')
@@ -100,9 +113,9 @@ export default function AuthPage() {
     (token: string) => {
       localStorage.setItem('auth_token', token)
       toast.success(t('auth_page.toast_logged_in'))
-      navigate('/', { replace: true })
+      navigate(postAuthPath, { replace: true })
     },
-    [navigate, t],
+    [navigate, t, postAuthPath],
   )
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -189,7 +202,7 @@ export default function AuthPage() {
       if (res.ok) {
         localStorage.setItem('auth_token', res.token)
         toast.success(t('auth_page.success_register'))
-        navigate('/', { replace: true })
+        navigate(postAuthPath, { replace: true })
       } else {
         toast.error(t('auth_page.error_generic'))
       }
@@ -406,7 +419,7 @@ function LoginFormBody({
           t('auth_page.submitting')
         ) : (
           <>
-            <LogIn aria-hidden className="opacity-95" />
+            <LockOpenIcon size={18} aria-hidden className="shrink-0 opacity-95" />
             {t('auth_page.submit_login')}
           </>
         )}
@@ -584,7 +597,7 @@ function RegisterFormBody({
           t('auth_page.submitting')
         ) : (
           <>
-            <UserPlus aria-hidden className="opacity-95" />
+            <UserRoundPlusIcon size={18} aria-hidden className="shrink-0 opacity-95" />
             {t('auth_page.submit_register')}
           </>
         )}

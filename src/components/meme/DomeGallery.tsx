@@ -40,6 +40,12 @@ export type DomeGalleryProps = {
   grayscale?: boolean;
   /** 首批瓦片图加载达到阈值后触发（用于 Meme 页启动遮罩等） */
   onInitialLoadComplete?: () => void;
+  /**
+   * 沿屏幕 Y 轴压扁球体（1 = 正圆，0.5 ≈ 扁椭球横幅感）。在 preserve-3d 下包裹 `.sphere` 实现。
+   */
+  verticalScale?: number;
+  /** 用视口高度限制半径时的系数，默认 1.35；略增大可在矮屏上允许更「占宽」的半径 */
+  heightGuardFactor?: number;
 };
 
 type ItemDef = {
@@ -595,6 +601,8 @@ export default function DomeGallery({
   openedImageBorderRadius = '30px',
   grayscale = false,
   onInitialLoadComplete,
+  verticalScale = 1,
+  heightGuardFactor = 1.35,
 }: DomeGalleryProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -671,7 +679,7 @@ export default function DomeGallery({
           basis = aspect >= 1.3 ? w : minDim;
       }
       let radius = basis * fit;
-      const heightGuard = h * 1.35;
+      const heightGuard = h * Math.max(0.5, heightGuardFactor);
       radius = Math.min(radius, heightGuard);
       radius = clamp(radius, minRadius, maxRadius);
       lockedRadiusRef.current = Math.round(radius);
@@ -724,6 +732,7 @@ export default function DomeGallery({
     openedImageBorderRadius,
     openedImageWidth,
     openedImageHeight,
+    heightGuardFactor,
   ]);
 
   useEffect(() => {
@@ -1124,7 +1133,7 @@ export default function DomeGallery({
             }
           }
 
-          let [vMagX, vMagY] = velArr;
+          const [vMagX, vMagY] = velArr;
           const [dirX, dirY] = dirArr;
           let vx = vMagX * dirX;
           let vy = vMagY * dirY;
@@ -1307,8 +1316,15 @@ export default function DomeGallery({
     <div ref={rootRef} className="sphere-root" style={rootStyle}>
       <main ref={mainRef} className="sphere-main">
         <div className="stage">
-          <div ref={sphereRef} className="sphere">
-            {items.map((it, i) => (
+          <div
+            className="sphere-flatten"
+            style={{
+              transform: `scaleY(${clamp(verticalScale, 0.22, 1)})`,
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            <div ref={sphereRef} className="sphere">
+              {items.map((it, i) => (
               <div
                 key={`${it.x},${it.y},${i}`}
                 className="item"
@@ -1355,7 +1371,8 @@ export default function DomeGallery({
                   ) : null}
                 </div>
               </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 

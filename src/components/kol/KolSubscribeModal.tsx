@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { XIcon } from 'lucide-animated'
 import { Button } from '@/components/ui/button'
 import { subscribeKol } from '@/services/kolHubApi'
 import type { KolSummary } from '@/types/kol'
@@ -99,7 +99,7 @@ export function KolSubscribeModal({ open, onClose, onSuccess, kol }: KolSubscrib
               onClick={onClose}
               aria-label="Close"
             >
-              <X className="h-4 w-4" />
+              <XIcon size={16} className="text-muted-foreground" />
             </button>
 
             {success ? (

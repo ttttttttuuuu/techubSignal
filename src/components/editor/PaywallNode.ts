@@ -1,4 +1,6 @@
-import { Node, mergeAttributes } from '@tiptap/core';
+/* TipTap `addCommands` 回调依赖 ProseMirror 内部形态，类型由扩展在运行时注入 */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Node, mergeAttributes, type RawCommands } from '@tiptap/core'
 
 /**
  * Custom TipTap node that represents a paywall divider.
@@ -71,6 +73,6 @@ export const PaywallNode = Node.create({
           });
           return found;
         },
-    } as any;
+    } as Partial<RawCommands>;
   },
 });

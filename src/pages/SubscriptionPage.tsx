@@ -1,12 +1,9 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { Check, Sparkles, X } from 'lucide-react'
+import { CheckIcon, SparklesIcon } from 'lucide-animated'
 import { toast } from 'sonner'
-import { AppLink } from '@/components/layout/RouteTransition'
-import { Navbar } from '@/components/layout/Navbar'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { MainShell } from '@/components/layout/MainShell'
 import { Button } from '@/components/ui/button'
 import { FluoroAnimatedBorder } from '@/components/ui/FluoroAnimatedBorder'
 import ReflectiveCard from '@/components/ui/ReflectiveCard'
@@ -62,7 +59,7 @@ function TierFeatures({ items, heading }: { items: string[]; heading: string }) 
       <ul className="flex flex-col gap-2 text-left">
         {items.map((line) => (
           <li key={line} className="flex items-start gap-2.5 text-[14px] leading-snug text-neutral-600">
-            <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-neutral-400" strokeWidth={2} aria-hidden />
+            <CheckIcon size={17} className="mt-0.5 shrink-0 text-neutral-400" aria-hidden />
             <span>{line}</span>
           </li>
         ))}
@@ -75,7 +72,6 @@ export default function SubscriptionPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { ensureLoggedIn } = useRequireAuth()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { tier, setTier } = useSubscriptionTier()
 
   const basicFeatures = t('subscription_page.basic_features').split('|')
@@ -103,50 +99,7 @@ export default function SubscriptionPage() {
   }
 
   return (
-    <div className={cn('flex min-h-screen flex-col font-body text-foreground selection:bg-primary/15', PAGE_BG)}>
-      <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 z-[60] flex w-72 flex-col bg-card shadow-2xl md:hidden"
-            >
-              <div className="flex items-center justify-between border-b border-border p-4">
-                <AppLink
-                  to="/"
-                  routeTitle={t('nav.all_signals')}
-                  className="flex items-center gap-2 font-display text-xl font-bold"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm text-white">T</div>
-                  <span>
-                    Techub<span className="text-primary">Signal</span>
-                  </span>
-                </AppLink>
-                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="min-h-11 min-w-11 rounded-xl">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <Sidebar />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
+    <MainShell className={cn(PAGE_BG, 'text-foreground selection:bg-primary/15')}>
       <div className="mx-auto min-w-0 w-full max-w-[1200px] flex-1 px-5 pb-20 pt-2 sm:px-8 lg:px-12">
         <motion.header
           initial={{ opacity: 0, y: 8 }}
@@ -154,7 +107,7 @@ export default function SubscriptionPage() {
           className="mx-auto max-w-2xl space-y-3 pb-8 pt-6 text-center sm:space-y-4 sm:pb-10 sm:pt-8"
         >
           <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-ui font-bold uppercase tracking-[0.22em] text-neutral-400">
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
+            <SparklesIcon size={16} className="shrink-0" aria-hidden />
             {t('subscription_page.badge')}
           </div>
           <h1 className="text-balance font-display text-4xl font-bold tracking-tight text-neutral-950 md:text-5xl md:leading-[1.1]">
@@ -276,6 +229,6 @@ export default function SubscriptionPage() {
           </div>
         </motion.div>
       </div>
-    </div>
+    </MainShell>
   )
 }

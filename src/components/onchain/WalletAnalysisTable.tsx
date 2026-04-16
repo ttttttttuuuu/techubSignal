@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Copy, ExternalLink, Star } from 'lucide-react'
+import { CopyIcon, ArrowUpRightIcon, SparklesIcon } from 'lucide-animated'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -80,7 +80,7 @@ export function WalletAnalysisTable({ rows }: { rows: WalletPositionRow[] }) {
                         className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 min-h-9 min-w-9 flex items-center justify-center"
                         aria-label={t('onchain_dashboard.wallet.fav_aria')}
                       >
-                        <Star className={cn('w-4 h-4', isFav && 'fill-primary text-primary')} />
+                        <SparklesIcon size={16} className={cn(isFav && 'text-primary')} />
                       </button>
                       <span className="font-mono tabular-nums text-muted-foreground">{row.rank}</span>
                     </div>
@@ -98,7 +98,7 @@ export function WalletAnalysisTable({ rows }: { rows: WalletPositionRow[] }) {
                         onClick={() => void copyAddr(row.id, row.userFull)}
                         aria-label={t('onchain_dashboard.wallet.copy_aria')}
                       >
-                        <Copy className="w-3.5 h-3.5" />
+                        <CopyIcon size={14} className="shrink-0" />
                       </Button>
                       <a
                         href={explorerUrl(row.userFull)}
@@ -107,7 +107,7 @@ export function WalletAnalysisTable({ rows }: { rows: WalletPositionRow[] }) {
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10"
                         aria-label={t('onchain_dashboard.wallet.external_aria')}
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ArrowUpRightIcon size={14} className="shrink-0" />
                       </a>
                       {copiedId === row.id ? (
                         <span className="text-[10px] text-primary font-ui font-bold whitespace-nowrap">{t('onchain_dashboard.wallet.copied')}</span>

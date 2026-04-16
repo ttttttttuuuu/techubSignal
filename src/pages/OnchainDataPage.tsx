@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppLink } from '@/components/layout/RouteTransition'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight, LayoutDashboard, Search, X } from 'lucide-react'
-import { Navbar } from '@/components/layout/Navbar'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { motion } from 'framer-motion'
+import { ChevronLeftIcon, ChevronRightIcon, LayoutPanelTopIcon, SearchIcon } from 'lucide-animated'
+import { MainShell } from '@/components/layout/MainShell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -57,7 +55,7 @@ function TablePaginationBar({
         onClick={onPrev}
         aria-label={t('onchain_dashboard.prev_page')}
       >
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeftIcon size={16} className="shrink-0" />
       </Button>
       <span className="min-w-[3.5rem] px-1 text-center text-[11px] font-mono font-medium text-muted-foreground tabular-nums">
         {t('onchain_dashboard.pagination', { current: page, total: totalPages })}
@@ -71,7 +69,7 @@ function TablePaginationBar({
         onClick={onNext}
         aria-label={t('onchain_dashboard.next_page')}
       >
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRightIcon size={16} className="shrink-0" />
       </Button>
     </div>
   )
@@ -79,7 +77,6 @@ function TablePaginationBar({
 
 export default function OnchainDataPage() {
   const { t } = useTranslation()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [snapshot, setSnapshot] = useState<OnchainDashboardSnapshot | null>(null)
   const [search, setSearch] = useState('')
@@ -116,7 +113,7 @@ export default function OnchainDataPage() {
     return filteredActivity.slice(start, start + ACTIVITY_PAGE_SIZE)
   }, [filteredActivity, activityPageSafe])
 
-  const walletAll = snapshot?.walletPositions ?? []
+  const walletAll = useMemo(() => snapshot?.walletPositions ?? [], [snapshot?.walletPositions])
   const walletTotalPages = Math.max(1, Math.ceil(walletAll.length / WALLET_PAGE_SIZE))
   const walletPageSafe = Math.min(walletPage, walletTotalPages)
   const pagedWallet = useMemo(() => {
@@ -124,7 +121,7 @@ export default function OnchainDataPage() {
     return walletAll.slice(start, start + WALLET_PAGE_SIZE)
   }, [walletAll, walletPageSafe])
 
-  const assetAll = snapshot?.assetLongShort ?? []
+  const assetAll = useMemo(() => snapshot?.assetLongShort ?? [], [snapshot?.assetLongShort])
   const assetTotalPages = Math.max(1, Math.ceil(assetAll.length / ASSET_PAGE_SIZE))
   const assetPageSafe = Math.min(assetChartPage, assetTotalPages)
   const pagedAssets = useMemo(() => {
@@ -154,50 +151,7 @@ export default function OnchainDataPage() {
   }, [assetTotalPages])
 
   return (
-    <div className="min-h-screen bg-background flex flex-col font-body selection:bg-primary/20">
-      <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 w-72 bg-card z-[60] shadow-2xl md:hidden flex flex-col"
-            >
-              <div className="p-4 flex justify-between items-center border-b border-border">
-                <AppLink
-                  to="/"
-                  routeTitle={t('nav.all_signals')}
-                  className="flex items-center gap-2 font-display font-bold text-xl"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <div className="w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center text-sm">T</div>
-                  <span>
-                    Techub<span className="text-primary">Signal</span>
-                  </span>
-                </AppLink>
-                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="min-h-11 min-w-11">
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <Sidebar />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
+    <MainShell>
       <div className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-5 lg:px-8 pb-10">
         <div
           className="pointer-events-none fixed inset-0 -z-10 opacity-[0.35]"
@@ -215,7 +169,7 @@ export default function OnchainDataPage() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
             <div className="space-y-2 min-w-0 flex-1">
               <div className="flex items-center gap-2 text-xs font-ui font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                <LayoutDashboard className="w-4 h-4 text-primary shrink-0" />
+                <LayoutPanelTopIcon size={16} className="shrink-0 text-primary" />
                 {t('onchain_dashboard.badge')}
               </div>
               <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-balance text-foreground">
@@ -228,7 +182,9 @@ export default function OnchainDataPage() {
                 {t('onchain_dashboard.hlp')}
               </Button>
               <div className="relative flex-1 min-w-[200px] sm:min-w-[220px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <span className="pointer-events-none absolute left-3 top-1/2 inline-flex -translate-y-1/2 text-muted-foreground">
+                  <SearchIcon size={16} />
+                </span>
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -483,6 +439,6 @@ export default function OnchainDataPage() {
           {t('onchain_dashboard.data_notice')}
         </motion.p>
       </div>
-    </div>
+    </MainShell>
   )
 }

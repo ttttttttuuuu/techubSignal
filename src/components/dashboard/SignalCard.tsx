@@ -1,4 +1,4 @@
-import { Clock, Eye, MessageSquare, Share2, Star } from "lucide-react"
+import { ClockIcon, EyeIcon, MessageSquareIcon, LinkIcon, SparklesIcon } from 'lucide-animated'
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -44,7 +44,7 @@ export function SignalCard({ type, time, source, title, content, stats, tokens, 
             {typeLabels[type]}
           </Badge>
           <div className="flex items-center gap-2 text-[10px] text-text-muted font-bold uppercase tracking-wider font-ui">
-            <Clock className="w-3.5 h-3.5" />
+            <ClockIcon size={14} className="shrink-0" />
             {time} {source && `· ${source}`}
           </div>
         </div>
@@ -103,20 +103,22 @@ export function SignalCard({ type, time, source, title, content, stats, tokens, 
             {stats && (
               <>
                 <div className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer group/stat">
-                  <Eye className="w-4.5 h-4.5 group-hover/stat:scale-110 transition-transform" /> {stats.views}
+                  <EyeIcon size={18} className="shrink-0 transition-transform group-hover/stat:scale-110" />{' '}
+                  {stats.views}
                 </div>
                 <div className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer group/stat">
-                  <MessageSquare className="w-4.5 h-4.5 group-hover/stat:scale-110 transition-transform" /> {stats.comments}
+                  <MessageSquareIcon size={18} className="shrink-0 transition-transform group-hover/stat:scale-110" />{' '}
+                  {stats.comments}
                 </div>
               </>
             )}
             <div className="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer group/share active:scale-95 transition-all">
-              <Share2 className="w-4.5 h-4.5 group-hover/share:rotate-12 transition-transform" /> 
+              <LinkIcon size={18} className="shrink-0 transition-transform group-hover/share:rotate-12" />{' '}
               {t('common.share')}
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-11 w-11 text-text-muted hover:text-primary rounded-full transition-all active:scale-95">
-            <Star className="w-5 h-5" />
+          <Button variant="ghost" size="icon" className="h-11 w-11 text-text-muted hover:text-primary rounded-xl transition-all active:scale-95">
+            <SparklesIcon size={20} />
           </Button>
         </div>
       </CardContent>

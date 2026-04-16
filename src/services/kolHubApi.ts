@@ -1,56 +1,12 @@
 /**
  * KOL 圈接口 — 路径与 techubpro `apiClient` 一致（VITE_API_URL 指向后端 /api）。
  */
+import { apiJsonFetch } from '@/lib/apiRequest'
 import type { KolSummary, KolTrack, PaginatedKols } from '@/types/kol'
 import type { KolArticleItem, KolPostItem, PaginatedList } from '@/types/kolContent'
-import { getAcceptLanguageHeader } from '@/lib/acceptLanguage'
-
-const baseUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api'
-const apiKey = (import.meta.env.VITE_API_KEY as string | undefined) || ''
-
-function authHeaders(): HeadersInit {
-  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null
-  const h: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Accept-Language': getAcceptLanguageHeader(),
-  }
-  if (apiKey) h['X-API-Key'] = apiKey
-  if (token) h.Authorization = `Bearer ${token}`
-  return h
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function unwrapPayload(raw: any): any {
-  if (raw && typeof raw === 'object' && 'code' in raw && 'data' in raw && raw.code !== undefined) {
-    return raw.data !== null && raw.data !== undefined ? raw.data : raw
-  }
-  return raw
-}
-
-async function parseJson(res: Response): Promise<unknown> {
-  const text = await res.text()
-  if (!text) return null
-  try {
-    return JSON.parse(text)
-  } catch {
-    return text
-  }
-}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${baseUrl}${path.startsWith('/') ? path : `/${path}`}`, {
-    ...init,
-    headers: { ...authHeaders(), ...(init?.headers || {}) },
-  })
-  const body = (await parseJson(res)) as unknown
-  if (!res.ok) {
-    const msg =
-      typeof body === 'object' && body !== null && 'message' in body
-        ? String((body as { message: string }).message)
-        : res.statusText
-    throw new Error(msg || `HTTP ${res.status}`)
-  }
-  return unwrapPayload(body) as T
+  return apiJsonFetch<T>(path, init, { lenientBody: true })
 }
 
 export async function getKolCategories(): Promise<KolTrack[]> {
@@ -104,18 +60,18 @@ export async function getKolArticles(
 }
 
 export async function followUser(userId: string): Promise<void> {
-  await request(`/users/${userId}/follow`, { method: 'POST', body: '{}' })
+  await request(`/users/${encodeURIComponent(userId)}/follow`, { method: 'POST', body: '{}' })
 }
 
 export async function unfollowUser(userId: string): Promise<void> {
-  await request(`/users/${userId}/follow`, { method: 'DELETE' })
+  await request(`/users/${encodeURIComponent(userId)}/follow`, { method: 'DELETE' })
 }
 
 export async function subscribeKol(
   kolId: string,
   plan: 'monthly' | 'quarterly' | 'yearly' = 'monthly',
 ): Promise<{ subscribed: boolean; plan?: string; expires_at?: string }> {
-  return request(`/kols/${kolId}/subscribe`, {
+  return request(`/kols/${encodeURIComponent(kolId)}/subscribe`, {
     method: 'POST',
     body: JSON.stringify({ plan }),
   })

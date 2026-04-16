@@ -98,7 +98,7 @@ export function OnchainLsComboChart({
         },
       ],
     }
-  }, [data, i18n.language, t])
+  }, [data, t])
 
   if (data.length < 2) {
     return (

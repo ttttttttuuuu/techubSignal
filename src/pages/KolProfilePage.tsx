@@ -2,19 +2,29 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, ThumbsUp } from 'lucide-react'
+import {
+  ArrowLeftIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MessageCircleIcon,
+  UpvoteIcon,
+} from 'lucide-animated'
 import { Navbar } from '@/components/layout/Navbar'
 import { AppLink } from '@/components/layout/RouteTransition'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AnimatedTabPanel } from '@/components/ui/AnimatedTabPanel'
+import { useTabSlideDirection } from '@/hooks/useTabSlideDirection'
 import { getKol, getKolArticles, getKolPosts } from '@/services/kolHubApi'
 import type { KolSummary } from '@/types/kol'
 import type { KolArticleItem, KolPostItem } from '@/types/kolContent'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 10
+
+const KOL_PROFILE_TAB_ORDER = ['articles', 'posts'] as const
 
 function stripHtml(s: string): string {
   if (!s) return ''
@@ -49,6 +59,7 @@ export default function KolProfilePage() {
   const [loading, setLoading] = useState(true)
 
   const [tab, setTab] = useState<'articles' | 'posts'>('articles')
+  const profileTabSlideDir = useTabSlideDirection(tab, KOL_PROFILE_TAB_ORDER)
   const [articles, setArticles] = useState<KolArticleItem[]>([])
   const [posts, setPosts] = useState<KolPostItem[]>([])
   const [articlesTotal, setArticlesTotal] = useState(0)
@@ -128,7 +139,7 @@ export default function KolProfilePage() {
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <Button variant="ghost" size="sm" className="mb-6 gap-2 font-ui" asChild>
           <AppLink to="/kol" routeTitle={t('nav.kol_views')} className="inline-flex items-center gap-2">
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeftIcon size={16} className="shrink-0" />
             {t('kol.profile.back')}
           </AppLink>
         </Button>
@@ -191,158 +202,157 @@ export default function KolProfilePage() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="articles" className="mt-6 space-y-3">
-                {listError && (
-                  <p className="text-center text-sm text-destructive">{listError}</p>
-                )}
-                {listLoading ? (
-                  <div className="space-y-3" aria-busy>
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <Skeleton key={i} className="h-28 w-full rounded-xl" />
-                    ))}
-                  </div>
-                ) : articles.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-muted-foreground">{t('kol.profile.empty_articles')}</p>
-                ) : (
-                  articles.map((a) => (
-                    <Card key={a.id} className="overflow-hidden border-border/80 transition-shadow hover:shadow-md">
-                      <CardContent className="p-4 sm:p-5">
-                        <div className="flex gap-4">
-                          {a.cover_image ? (
-                            <div className="hidden shrink-0 overflow-hidden rounded-lg sm:block sm:h-24 sm:w-32">
-                              <img
-                                src={a.cover_image}
-                                alt=""
-                                className="h-full w-full object-cover"
-                                loading="lazy"
-                              />
-                            </div>
-                          ) : null}
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-display text-base font-bold leading-snug text-foreground">
-                              {a.title}
-                            </h3>
-                            {a.summary ? (
-                              <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{a.summary}</p>
-                            ) : null}
-                            <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
-                              {(a.published_at || a.created_at) && (
-                                <span>{formatTimeAgo(a.published_at || a.created_at || '', i18n.language)}</span>
-                              )}
-                              {a.views != null && (
-                                <span>
-                                  {a.views.toLocaleString()} {t('kol.profile.views')}
-                                </span>
-                              )}
-                              {a.likes != null && (
-                                <span className="inline-flex items-center gap-1">
-                                  <ThumbsUp className="h-3 w-3" aria-hidden />
-                                  {a.likes}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+              <AnimatedTabPanel tabKey={tab} direction={profileTabSlideDir} className="mt-6">
+                <div className="space-y-3">
+                  {listError && <p className="text-center text-sm text-destructive">{listError}</p>}
+                  {tab === 'articles' ? (
+                    <>
+                      {listLoading ? (
+                        <div className="space-y-3" aria-busy>
+                          {Array.from({ length: 4 }).map((_, i) => (
+                            <Skeleton key={i} className="h-28 w-full rounded-xl" />
+                          ))}
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-                {!listLoading && articlesTotalPages > 1 && (
-                  <div className="flex items-center justify-between gap-4 pt-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={articlesPage <= 1}
-                      onClick={() => setArticlesPage((p) => Math.max(1, p - 1))}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      {t('kol.profile.prev')}
-                    </Button>
-                    <span className="text-xs text-muted-foreground">
-                      {t('kol.profile.page_of', { page: articlesPage, total: articlesTotalPages })}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={articlesPage >= articlesTotalPages}
-                      onClick={() => setArticlesPage((p) => p + 1)}
-                    >
-                      {t('kol.profile.next')}
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-              </TabsContent>
-
-              <TabsContent value="posts" className="mt-6 space-y-3">
-                {listError && (
-                  <p className="text-center text-sm text-destructive">{listError}</p>
-                )}
-                {listLoading ? (
-                  <div className="space-y-3" aria-busy>
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <Skeleton key={i} className="h-24 w-full rounded-xl" />
-                    ))}
-                  </div>
-                ) : posts.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-muted-foreground">{t('kol.profile.empty_posts')}</p>
-                ) : (
-                  posts.map((p) => (
-                    <Card key={p.id} className="border-border/80 transition-shadow hover:shadow-md">
-                      <CardContent className="p-4 sm:p-5">
-                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                          {previewText(p.content)}
-                        </p>
-                        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          {p.created_at && (
-                            <span>{formatTimeAgo(p.created_at, i18n.language)}</span>
-                          )}
-                          {p.likes != null && (
-                            <span className="inline-flex items-center gap-1">
-                              <ThumbsUp className="h-3 w-3" aria-hidden />
-                              {p.likes}
-                            </span>
-                          )}
-                          {p.comments != null && (
-                            <span className="inline-flex items-center gap-1">
-                              <MessageCircle className="h-3 w-3" aria-hidden />
-                              {p.comments}
-                            </span>
-                          )}
-                          {p.type ? (
-                            <span className="rounded-md bg-muted px-2 py-0.5 font-medium">{p.type}</span>
-                          ) : null}
+                      ) : articles.length === 0 ? (
+                        <p className="py-12 text-center text-sm text-muted-foreground">{t('kol.profile.empty_articles')}</p>
+                      ) : (
+                        articles.map((a) => (
+                          <Card key={a.id} className="overflow-hidden border-border/80 transition-shadow hover:shadow-md">
+                            <CardContent className="p-4 sm:p-5">
+                              <div className="flex gap-4">
+                                {a.cover_image ? (
+                                  <div className="hidden shrink-0 overflow-hidden rounded-lg sm:block sm:h-24 sm:w-32">
+                                    <img
+                                      src={a.cover_image}
+                                      alt=""
+                                      className="h-full w-full object-cover"
+                                      loading="lazy"
+                                    />
+                                  </div>
+                                ) : null}
+                                <div className="min-w-0 flex-1">
+                                  <h3 className="font-display text-base font-bold leading-snug text-foreground">
+                                    {a.title}
+                                  </h3>
+                                  {a.summary ? (
+                                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{a.summary}</p>
+                                  ) : null}
+                                  <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
+                                    {(a.published_at || a.created_at) && (
+                                      <span>{formatTimeAgo(a.published_at || a.created_at || '', i18n.language)}</span>
+                                    )}
+                                    {a.views != null && (
+                                      <span>
+                                        {a.views.toLocaleString()} {t('kol.profile.views')}
+                                      </span>
+                                    )}
+                                    {a.likes != null && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <UpvoteIcon size={12} aria-hidden />
+                                        {a.likes}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))
+                      )}
+                      {!listLoading && articlesTotalPages > 1 && (
+                        <div className="flex items-center justify-between gap-4 pt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={articlesPage <= 1}
+                            onClick={() => setArticlesPage((p) => Math.max(1, p - 1))}
+                          >
+                            <ChevronLeftIcon size={16} className="shrink-0" />
+                            {t('kol.profile.prev')}
+                          </Button>
+                          <span className="text-xs text-muted-foreground">
+                            {t('kol.profile.page_of', { page: articlesPage, total: articlesTotalPages })}
+                          </span>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={articlesPage >= articlesTotalPages}
+                            onClick={() => setArticlesPage((p) => p + 1)}
+                          >
+                            {t('kol.profile.next')}
+                            <ChevronRightIcon size={16} className="shrink-0" />
+                          </Button>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-                {!listLoading && postsTotalPages > 1 && (
-                  <div className="flex items-center justify-between gap-4 pt-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={postsPage <= 1}
-                      onClick={() => setPostsPage((p) => Math.max(1, p - 1))}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      {t('kol.profile.prev')}
-                    </Button>
-                    <span className="text-xs text-muted-foreground">
-                      {t('kol.profile.page_of', { page: postsPage, total: postsTotalPages })}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={postsPage >= postsTotalPages}
-                      onClick={() => setPostsPage((p) => p + 1)}
-                    >
-                      {t('kol.profile.next')}
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-              </TabsContent>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {listLoading ? (
+                        <div className="space-y-3" aria-busy>
+                          {Array.from({ length: 4 }).map((_, i) => (
+                            <Skeleton key={i} className="h-24 w-full rounded-xl" />
+                          ))}
+                        </div>
+                      ) : posts.length === 0 ? (
+                        <p className="py-12 text-center text-sm text-muted-foreground">{t('kol.profile.empty_posts')}</p>
+                      ) : (
+                        posts.map((p) => (
+                          <Card key={p.id} className="border-border/80 transition-shadow hover:shadow-md">
+                            <CardContent className="p-4 sm:p-5">
+                              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                                {previewText(p.content)}
+                              </p>
+                              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                                {p.created_at && <span>{formatTimeAgo(p.created_at, i18n.language)}</span>}
+                                {p.likes != null && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <UpvoteIcon size={12} aria-hidden />
+                                    {p.likes}
+                                  </span>
+                                )}
+                                {p.comments != null && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <MessageCircleIcon size={12} aria-hidden />
+                                    {p.comments}
+                                  </span>
+                                )}
+                                {p.type ? (
+                                  <span className="rounded-md bg-muted px-2 py-0.5 font-medium">{p.type}</span>
+                                ) : null}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))
+                      )}
+                      {!listLoading && postsTotalPages > 1 && (
+                        <div className="flex items-center justify-between gap-4 pt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={postsPage <= 1}
+                            onClick={() => setPostsPage((p) => Math.max(1, p - 1))}
+                          >
+                            <ChevronLeftIcon size={16} className="shrink-0" />
+                            {t('kol.profile.prev')}
+                          </Button>
+                          <span className="text-xs text-muted-foreground">
+                            {t('kol.profile.page_of', { page: postsPage, total: postsTotalPages })}
+                          </span>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={postsPage >= postsTotalPages}
+                            onClick={() => setPostsPage((p) => p + 1)}
+                          >
+                            {t('kol.profile.next')}
+                            <ChevronRightIcon size={16} className="shrink-0" />
+                          </Button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </AnimatedTabPanel>
             </Tabs>
           </>
         )}

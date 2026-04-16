@@ -15,7 +15,9 @@ const METRICS = [
   { value: 'holders', label: '持有者' },
   { value: 'txCount', label: '交易数' },
   { value: 'auditStatus', label: '审计状态' },
-] as const;
+] as const
+
+type MetricId = (typeof METRICS)[number]['value']
 
 interface ContractInfoBlockProps {
   attrs: ContractInfoAttrs;
@@ -23,13 +25,11 @@ interface ContractInfoBlockProps {
 }
 
 export const ContractInfoBlock: React.FC<ContractInfoBlockProps> = ({ attrs, onUpdate }) => {
-  const toggleMetric = (metric: string) => {
-    const current = attrs.showMetrics || [];
-    const next = current.includes(metric as any)
-      ? current.filter((m) => m !== metric)
-      : [...current, metric as ContractInfoAttrs['showMetrics'] extends (infer U)[] | undefined ? U : never];
-    onUpdate({ ...attrs, showMetrics: next as ContractInfoAttrs['showMetrics'] });
-  };
+  const toggleMetric = (metric: MetricId) => {
+    const current = attrs.showMetrics || []
+    const next = current.includes(metric) ? current.filter((m) => m !== metric) : [...current, metric]
+    onUpdate({ ...attrs, showMetrics: next })
+  }
 
   const truncateAddress = (addr: string) => {
     if (!addr || addr.length <= 12) return addr;
@@ -75,7 +75,7 @@ export const ContractInfoBlock: React.FC<ContractInfoBlockProps> = ({ attrs, onU
               <button
                 key={m.value}
                 type="button"
-                className={`web3-metric-btn ${(attrs.showMetrics || []).includes(m.value as any) ? 'active' : ''}`}
+                className={`web3-metric-btn ${(attrs.showMetrics || []).includes(m.value) ? 'active' : ''}`}
                 onClick={() => toggleMetric(m.value)}
               >
                 {m.label}

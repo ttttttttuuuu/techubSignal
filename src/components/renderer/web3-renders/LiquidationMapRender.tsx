@@ -12,6 +12,11 @@ interface LiquidationLevel {
   side: 'long' | 'short';
 }
 
+interface LiquidationLevelRaw {
+  price: number
+  volume: number
+}
+
 
 function formatVolume(v: number): string {
   if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
@@ -46,9 +51,17 @@ export const LiquidationMapRender: React.FC<LiquidationMapRenderProps> = ({ attr
         // data has: currentPrice, longLevels[], shortLevels[]
         setCurrentPrice(data.currentPrice);
         const combined: LiquidationLevel[] = [
-          ...(data.shortLevels || []).map((l: any) => ({ price: l.price, volume: l.volume, side: 'short' as const })),
-          ...(data.longLevels || []).map((l: any) => ({ price: l.price, volume: l.volume, side: 'long' as const })),
-        ];
+          ...(data.shortLevels || []).map((l: LiquidationLevelRaw) => ({
+            price: l.price,
+            volume: l.volume,
+            side: 'short' as const,
+          })),
+          ...(data.longLevels || []).map((l: LiquidationLevelRaw) => ({
+            price: l.price,
+            volume: l.volume,
+            side: 'long' as const,
+          })),
+        ]
         combined.sort((a, b) => b.price - a.price);
         setLevels(combined);
       } catch {

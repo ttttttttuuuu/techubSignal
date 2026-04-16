@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next'
 import { AppBootLoading } from '@/components/layout/AppBootLoading'
 
 /* Provider 与 AppLink / useNavWithTransition 同文件，避免循环依赖与重复上下文 */
-/* eslint-disable react-refresh/only-export-components */
 
 function linkTargetToString(to: LinkProps['to']): string {
   if (typeof to === 'string') return to
@@ -90,10 +89,12 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
 export type AppLinkProps = LinkProps & {
   /** 路由过渡层中间展示的页面名（已翻译文案） */
   routeTitle: string
+  /** 与当前路径相同时仍滚动到页面顶部（用于 Logo 回首页） */
+  scrollTopOnSamePath?: boolean
 }
 
 export const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppLink(
-  { to, routeTitle, onClick, className, children, ...rest },
+  { to, routeTitle, onClick, scrollTopOnSamePath, className, children, ...rest },
   ref,
 ) {
   const { pathname } = useLocation()
@@ -105,7 +106,13 @@ export const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppL
     if (e.button !== 0) return
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     const dest = linkTargetToString(to)
-    if (!dest || dest === pathname) return
+    if (!dest) return
+    if (dest === pathname) {
+      if (scrollTopOnSamePath) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      return
+    }
     flushSync(() => beginRouteTransition(dest, routeTitle))
   }
 

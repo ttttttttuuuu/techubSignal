@@ -524,23 +524,26 @@ export async function fetchWhaleIntelSummary(): Promise<WhaleIntelSummary> {
   return { ...FAKE_SUMMARY }
 }
 
-export async function fetchAddressClusters(_?: {
+export async function fetchAddressClusters(options?: {
   chain?: string
 }): Promise<AddressCluster[]> {
+  void options
   await delay(320)
   return [...FAKE_CLUSTERS]
 }
 
-export async function fetchRelatedAddressEdges(_?: {
+export async function fetchRelatedAddressEdges(options?: {
   minStrength?: RelationStrength
 }): Promise<RelatedAddressEdge[]> {
+  void options
   await delay(300)
   return [...FAKE_RELATED]
 }
 
-export async function fetchFlowAlerts(_?: {
+export async function fetchFlowAlerts(options?: {
   sinceHours?: number
 }): Promise<FlowAlert[]> {
+  void options
   await delay(260)
   return [...FAKE_ALERTS]
 }

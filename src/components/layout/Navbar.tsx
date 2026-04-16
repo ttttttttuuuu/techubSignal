@@ -1,22 +1,21 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import { 
-  Search,
-  Layers,
-  Menu, 
-  TrendingUp, 
-  Clock, 
-  Zap, 
-  LayoutGrid, 
-  Users, 
-  MessageSquare, 
-  BookOpen, 
-  Star,
-  User,
-  PenLine,
-  LogOut,
-  LogIn,
-} from "lucide-react"
+import {
+  SearchIcon,
+  MenuIcon,
+  TrendingUpIcon,
+  ClockIcon,
+  ZapIcon,
+  BlocksIcon,
+  UsersIcon,
+  MessageSquareIcon,
+  BookTextIcon,
+  SparklesIcon,
+  UserIcon,
+  SquarePenIcon,
+  LogoutIcon,
+  LockOpenIcon,
+} from 'lucide-animated'
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -50,8 +49,14 @@ interface NavbarProps {
 
 const ListItem = React.forwardRef<
   React.ElementRef<"a">,
-  React.ComponentPropsWithoutRef<"a"> & { icon?: React.ReactNode; title: string; to?: string; routeTitle?: string }
->(({ className, title, children, icon, to, routeTitle, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<"a"> & {
+    icon?: React.ReactNode
+    title: string
+    to?: string
+    routeTitle?: string
+    scrollTopOnSamePath?: boolean
+  }
+>(({ className, title, children, icon, to, routeTitle, scrollTopOnSamePath, ...props }, ref) => {
   return (
     <li>
       <NavigationMenuLink asChild>
@@ -60,14 +65,17 @@ const ListItem = React.forwardRef<
             ref={ref}
             to={to}
             routeTitle={routeTitle ?? title}
+            scrollTopOnSamePath={scrollTopOnSamePath}
             className={cn(
               "block select-none space-y-1 rounded-xl p-3 leading-none no-underline outline-none transition-all hover:bg-primary/5 hover:text-primary focus:bg-primary/10 focus:text-primary",
               className
             )}
           >
-            <div className="flex items-center gap-2">
-              {icon && <div className="shrink-0">{icon}</div>}
-              <div className="text-sm font-bold leading-none">{title}</div>
+            <div className="flex min-w-0 items-start gap-2">
+              {icon && <div className="mt-0.5 shrink-0">{icon}</div>}
+              <div className="min-w-0 flex-1 text-pretty break-words text-sm font-bold leading-snug [overflow-wrap:anywhere]">
+                {title}
+              </div>
             </div>
             <p className="line-clamp-2 text-xs leading-snug text-muted-foreground mt-1.5 font-body">
               {children}
@@ -82,9 +90,11 @@ const ListItem = React.forwardRef<
             )}
             {...props}
           >
-            <div className="flex items-center gap-2">
-              {icon && <div className="shrink-0">{icon}</div>}
-              <div className="text-sm font-bold leading-none">{title}</div>
+            <div className="flex min-w-0 items-start gap-2">
+              {icon && <div className="mt-0.5 shrink-0">{icon}</div>}
+              <div className="min-w-0 flex-1 text-pretty break-words text-sm font-bold leading-snug [overflow-wrap:anywhere]">
+                {title}
+              </div>
             </div>
             <p className="line-clamp-2 text-xs leading-snug text-muted-foreground mt-1.5 font-body">
               {children}
@@ -138,16 +148,26 @@ export function Navbar({ onMenuClick }: NavbarProps) {
             onClick={onMenuClick}
             className="md:hidden shrink-0 w-10 h-10 active:scale-95 transition-all hover:text-primary"
           >
-            <Menu className="w-6 h-6" />
+            <MenuIcon size={22} className="text-muted-foreground" />
           </Button>
         ) : (
           <div className="md:hidden w-10 shrink-0" aria-hidden />
         )}
 
         {/* Logo */}
-        <AppLink to="/" routeTitle={t('nav.all_signals')} className="flex items-center gap-2 font-display font-bold text-lg sm:text-xl shrink-0 group cursor-pointer pr-2 sm:pr-3 border-r border-neutral-100">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 bg-primary text-white rounded-lg sm:rounded-xl flex items-center justify-center text-xs sm:text-sm shadow-md group-hover:rotate-6 transition-transform">T</div>
-          <span className="hidden lg:inline-block tracking-tight">Techub<span className="text-primary">Signal</span></span>
+        <AppLink
+          to="/"
+          routeTitle={t('nav.all_signals')}
+          scrollTopOnSamePath
+          aria-label="Techub Signal"
+          className="group flex shrink-0 cursor-pointer items-center gap-1.5 border-r border-neutral-100 pr-2 sm:gap-2 sm:pr-3"
+        >
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-md transition-transform group-hover:rotate-6 sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
+            T
+          </div>
+          <span className="hidden select-none font-grotesk text-[0.95rem] font-normal leading-none tracking-[0.04em] text-foreground sm:text-[1.05rem] sm:tracking-[0.055em] md:text-[1.12rem] md:tracking-[0.065em] lg:inline-block">
+            Techub<span className="text-primary">Signal</span>
+          </span>
         </AppLink>
 
         {/* Navigation — 占满 Logo 与右侧之间的空间，条目左对齐 */}
@@ -160,19 +180,24 @@ export function Navbar({ onMenuClick }: NavbarProps) {
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid w-[400px] gap-2 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] bg-card border rounded-2xl shadow-xl glass-effect border-neutral-100">
-                    <ListItem title={t('nav.all_signals')} to="/" icon={<TrendingUp className="w-4 h-4" />}>
+                    <ListItem
+                      title={t('nav.all_signals')}
+                      to="/"
+                      scrollTopOnSamePath
+                      icon={<TrendingUpIcon size={16} />}
+                    >
                       {t('nav.all_signals_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.flash_news')} to="/flash" icon={<Clock className="w-4 h-4" />}>
+                    <ListItem title={t('nav.flash_news')} to="/flash" icon={<ClockIcon size={16} />}>
                       {t('nav.flash_news_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.meme_signals')} to="/meme" icon={<Zap className="w-4 h-4" />}>
+                    <ListItem title={t('nav.meme_signals')} to="/meme" icon={<ZapIcon size={16} />}>
                       {t('nav.meme_signals_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.onchain_data')} to="/onchain" icon={<Search className="w-4 h-4" />}>
+                    <ListItem title={t('nav.onchain_data')} to="/onchain" icon={<SearchIcon size={16} />}>
                       {t('nav.onchain_data_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.whale_monitoring')} to="/whale" icon={<LayoutGrid className="w-4 h-4" />}>
+                    <ListItem title={t('nav.whale_monitoring')} to="/whale" icon={<BlocksIcon size={16} />}>
                       {t('nav.whale_monitoring_desc')}
                     </ListItem>
                   </ul>
@@ -185,16 +210,21 @@ export function Navbar({ onMenuClick }: NavbarProps) {
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid w-[400px] gap-2 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] bg-card border rounded-2xl shadow-xl glass-effect border-neutral-100">
-                    <ListItem title={t('nav.community_square')} to="/community" icon={<Users className="w-4 h-4" />}>
+                    <ListItem title={t('nav.community_square')} to="/community" icon={<UsersIcon size={16} />}>
                       {t('nav.community_square_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.qa_area')} href="#" icon={<MessageSquare className="w-4 h-4" />}>
+                    <ListItem
+                      title={t('nav.qa_area')}
+                      to="/coming-soon"
+                      routeTitle={t('nav.qa_area')}
+                      icon={<MessageSquareIcon size={16} />}
+                    >
                       {t('nav.qa_area_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.deep_report')} to="/deep-report" icon={<BookOpen className="w-4 h-4" />}>
+                    <ListItem title={t('nav.deep_report')} to="/deep-report" icon={<BookTextIcon size={16} />}>
                       {t('nav.deep_report_desc')}
                     </ListItem>
-                    <ListItem title={t('nav.kol_views')} to="/kol" icon={<Star className="w-4 h-4" />}>
+                    <ListItem title={t('nav.kol_views')} to="/kol" icon={<SparklesIcon size={16} />}>
                       {t('nav.kol_views_desc')}
                     </ListItem>
                   </ul>
@@ -203,15 +233,16 @@ export function Navbar({ onMenuClick }: NavbarProps) {
 
               <NavigationMenuItem>
                 <NavigationMenuLink asChild>
-                  <a
-                    href="#"
+                  <AppLink
+                    to="/coming-soon"
+                    routeTitle={t('nav.ai_assistant')}
                     className={cn(
                       navigationMenuTriggerStyle(),
-                      "bg-transparent font-bold text-xs uppercase tracking-widest px-4 h-10 rounded-xl hover:text-primary transition-all font-ui active:text-primary"
+                      'h-10 rounded-xl bg-transparent px-4 font-ui text-xs font-bold uppercase tracking-widest transition-all hover:text-primary active:text-primary',
                     )}
                   >
                     {t('nav.ai_assistant')}
-                  </a>
+                  </AppLink>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             </NavigationMenuList>
@@ -223,15 +254,6 @@ export function Navbar({ onMenuClick }: NavbarProps) {
           <div className="flex items-center gap-0.5 rounded-xl bg-muted/30 p-0.5">
             <LanguageToggle triggerClassName={NAV_TOOLBAR_ICON} />
             <NavbarNotificationsMenu triggerClassName={NAV_TOOLBAR_ICON} />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className={NAV_TOOLBAR_ICON}
-              aria-label={t('common.workspace')}
-            >
-              <Layers className="h-[1.125rem] w-[1.125rem] stroke-[1.75]" />
-            </Button>
           </div>
 
           {isLoggedIn ? (
@@ -279,7 +301,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
                       routeTitle={t('nav.account_center')}
                       className="flex cursor-pointer items-center gap-0"
                     >
-                      <User className="mr-2 h-4 w-4 shrink-0" />
+                      <UserIcon size={16} className="mr-2 shrink-0" />
                       {t('nav.account_center')}
                     </AppLink>
                   </DropdownMenuItem>
@@ -289,7 +311,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
                       routeTitle={t('nav.creator_center')}
                       className="flex cursor-pointer items-center gap-0"
                     >
-                      <PenLine className="mr-2 h-4 w-4 shrink-0" />
+                      <SquarePenIcon size={16} className="mr-2 shrink-0" />
                       {t('nav.creator_center')}
                     </AppLink>
                   </DropdownMenuItem>
@@ -301,7 +323,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
                       handleLogout()
                     }}
                   >
-                    <LogOut className="mr-2 h-4 w-4 shrink-0" />
+                    <LogoutIcon size={16} className="mr-2 shrink-0" />
                     {t('nav.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -323,7 +345,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
             >
               <AppLink to="/login" routeTitle={t('common.login')} className="inline-flex items-center gap-2">
                 <span className="inline-flex text-white animate-nav-login-icon" aria-hidden>
-                  <LogIn className="size-4 shrink-0" strokeWidth={2.25} />
+                  <LockOpenIcon size={16} className="shrink-0" />
                 </span>
                 {t('common.login')}
               </AppLink>

@@ -1,18 +1,19 @@
-import { 
-  TrendingUp, 
-  Clock, 
-  Zap, 
-  Search, 
-  LayoutGrid, 
-  Users, 
-  MessageSquare, 
-  BookOpen, 
-  Star, 
-  ShieldCheck,
-  Layout,
-  Cpu,
-  Settings
-} from "lucide-react"
+import {
+  TrendingUpIcon,
+  ClockIcon,
+  ZapIcon,
+  SearchIcon,
+  BlocksIcon,
+  UsersIcon,
+  MessageSquareIcon,
+  BookTextIcon,
+  SparklesIcon,
+  ShieldCheckIcon,
+  WorkflowIcon,
+  CpuIcon,
+  SettingsIcon,
+  SquarePenIcon,
+} from 'lucide-animated'
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "react-i18next"
@@ -30,18 +31,20 @@ interface NavItemProps {
 function NavItem({ icon, label, active, count, isLive }: NavItemProps) {
   const content = (
     <div className={cn(
-      "flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer transition-all group",
+      "flex items-start gap-3 px-4 py-3 rounded-2xl cursor-pointer transition-all group",
       active 
         ? "bg-primary/10 text-primary font-bold shadow-sm" 
         : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
     )}>
-      <div className={cn("transition-transform group-hover:scale-110", active && "text-primary")}>
+      <div className={cn("mt-0.5 shrink-0 transition-transform group-hover:scale-110", active && "text-primary")}>
         {icon}
       </div>
-      <span className="text-sm font-ui flex-1">{label}</span>
-      {isLive && <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />}
+      <span className="min-w-0 flex-1 text-pretty break-words text-sm font-ui leading-snug [overflow-wrap:anywhere] hyphens-auto">
+        {label}
+      </span>
+      {isLive && <div className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-green-500 animate-pulse" />}
       {count !== undefined && (
-        <span className="text-[10px] font-bold bg-muted px-2 py-0.5 rounded-full text-muted-foreground group-hover:bg-primary group-hover:text-white transition-colors">
+        <span className="mt-0.5 shrink-0 self-start rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-white">
           {count}
         </span>
       )}
@@ -55,51 +58,64 @@ export function Sidebar() {
   const { pathname } = useLocation()
 
   return (
-    <aside className="flex flex-col w-full h-full p-4 gap-8 overflow-y-auto bg-card">
+    <aside className="flex flex-col w-full h-full p-4 gap-8 overflow-y-auto bg-card shadow-[4px_0_24px_-12px_rgb(0_0_0_/_0.06)]">
       {/* Signal Center */}
       <div className="space-y-1.5">
-        <h4 className="px-4 text-[11px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-3 font-ui">{t('nav.signal_center')}</h4>
-        <AppLink to="/" routeTitle={t('nav.all_signals')} className="block">
-          <NavItem icon={<TrendingUp className="w-4.5 h-4.5" />} label={t('nav.all_signals')} active={pathname === '/'} isLive />
+        <h4 className="mb-3 break-words px-4 text-[11px] font-bold font-ui uppercase leading-snug tracking-[0.2em] text-muted-foreground text-pretty">
+          {t('nav.signal_center')}
+        </h4>
+        <AppLink to="/" routeTitle={t('nav.all_signals')} scrollTopOnSamePath className="block">
+          <NavItem icon={<TrendingUpIcon size={18} />} label={t('nav.all_signals')} active={pathname === '/'} isLive />
         </AppLink>
         <AppLink to="/flash" routeTitle={t('nav.flash_news')} className="block">
-          <NavItem icon={<Clock className="w-4.5 h-4.5" />} label={t('nav.flash_news')} active={pathname === '/flash'} count={128} />
+          <NavItem icon={<ClockIcon size={18} />} label={t('nav.flash_news')} active={pathname === '/flash'} count={128} />
         </AppLink>
         <AppLink to="/meme" routeTitle={t('nav.meme_signals')} className="block">
-          <NavItem icon={<Zap className="w-4.5 h-4.5" />} label={t('nav.meme_signals')} active={pathname === '/meme'} />
+          <NavItem icon={<ZapIcon size={18} />} label={t('nav.meme_signals')} active={pathname === '/meme'} />
         </AppLink>
         <AppLink to="/onchain" routeTitle={t('nav.onchain_data')} className="block">
-          <NavItem icon={<Search className="w-4.5 h-4.5" />} label={t('nav.onchain_data')} active={pathname === '/onchain'} />
+          <NavItem icon={<SearchIcon size={18} />} label={t('nav.onchain_data')} active={pathname === '/onchain'} />
         </AppLink>
         <AppLink to="/whale" routeTitle={t('nav.whale_monitoring')} className="block">
-          <NavItem icon={<LayoutGrid className="w-4.5 h-4.5" />} label={t('nav.whale_monitoring')} active={pathname === '/whale'} />
+          <NavItem icon={<BlocksIcon size={18} />} label={t('nav.whale_monitoring')} active={pathname === '/whale'} />
         </AppLink>
       </div>
 
       {/* Think Tank */}
       <div className="space-y-1.5">
-        <h4 className="px-4 text-[11px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-3 font-ui">{t('nav.think_tank')}</h4>
+        <h4 className="mb-3 break-words px-4 text-[11px] font-bold font-ui uppercase leading-snug tracking-[0.2em] text-muted-foreground text-pretty">
+          {t('nav.think_tank')}
+        </h4>
         <AppLink to="/community" routeTitle={t('nav.community_square')} className="block">
-          <NavItem icon={<Users className="w-4.5 h-4.5" />} label={t('nav.community_square')} active={pathname === '/community'} />
+          <NavItem icon={<UsersIcon size={18} />} label={t('nav.community_square')} active={pathname === '/community'} />
         </AppLink>
         <AppLink to="/kol" routeTitle={t('nav.kol_views')} className="block">
-          <NavItem icon={<Star className="w-4.5 h-4.5" />} label={t('nav.kol_views')} active={pathname === '/kol' || pathname.startsWith('/kol/')} />
+          <NavItem icon={<SparklesIcon size={18} />} label={t('nav.kol_views')} active={pathname === '/kol' || pathname.startsWith('/kol/')} />
         </AppLink>
-        <NavItem icon={<MessageSquare className="w-4.5 h-4.5" />} label={t('nav.qa_area')} count={37} />
+        <AppLink to="/creator" routeTitle={t('nav.creator_center')} className="block">
+          <NavItem
+            icon={<SquarePenIcon size={18} />}
+            label={t('nav.creator_center')}
+            active={pathname === '/creator' || pathname.startsWith('/creator/')}
+          />
+        </AppLink>
+        <NavItem icon={<MessageSquareIcon size={18} />} label={t('nav.qa_area')} count={37} />
         <AppLink to="/deep-report" routeTitle={t('nav.deep_report')} className="block">
-          <NavItem icon={<BookOpen className="w-4.5 h-4.5" />} label={t('nav.deep_report')} active={pathname === '/deep-report'} />
+          <NavItem icon={<BookTextIcon size={18} />} label={t('nav.deep_report')} active={pathname === '/deep-report'} />
         </AppLink>
         <AppLink to="/subscribe" routeTitle={t('nav.subscription_plans')} className="block">
-          <NavItem icon={<ShieldCheck className="w-4.5 h-4.5" />} label={t('nav.vip_exclusive')} active={pathname === '/subscribe'} />
+          <NavItem icon={<ShieldCheckIcon size={18} />} label={t('nav.vip_exclusive')} active={pathname === '/subscribe'} />
         </AppLink>
       </div>
 
       {/* Tools */}
       <div className="space-y-1.5">
-        <h4 className="px-4 text-[11px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-3 font-ui">{t('common.tools')}</h4>
-        <NavItem icon={<Layout className="w-4.5 h-4.5" />} label={t('nav.ai_assistant')} />
-        <NavItem icon={<Cpu className="w-4.5 h-4.5" />} label="API / MCP" />
-        <NavItem icon={<Settings className="w-4.5 h-4.5" />} label={t('nav.settings')} />
+        <h4 className="mb-3 break-words px-4 text-[11px] font-bold font-ui uppercase leading-snug tracking-[0.2em] text-muted-foreground text-pretty">
+          {t('common.tools')}
+        </h4>
+        <NavItem icon={<WorkflowIcon size={18} />} label={t('nav.ai_assistant')} />
+        <NavItem icon={<CpuIcon size={18} />} label="API / MCP" />
+        <NavItem icon={<SettingsIcon size={18} />} label={t('nav.settings')} />
       </div>
 
       {/* Upgrade Card */}

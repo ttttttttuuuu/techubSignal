@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AnimatedTabPanel } from '@/components/ui/AnimatedTabPanel'
+import { useTabSlideDirection } from '@/hooks/useTabSlideDirection'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Send, Image, Link2, MoreHorizontal, ThumbsUp, MessageCircle } from 'lucide-react'
+import {
+  ArrowRightIcon,
+  GalleryThumbnailsIcon,
+  LinkIcon,
+  GripHorizontalIcon,
+  UpvoteIcon,
+  MessageCircleIcon,
+} from 'lucide-animated'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { formatRelativeTime } from '@/lib/relativeTime'
@@ -21,7 +30,9 @@ const AV_COLORS = [
 
 type PanelTab = 'community' | 'qa' | 'trending'
 
-/** 进入页面 / 切换标签且列表加载完成后，自顶向下滚落到信息流底部（便于后续模拟实时新消息从底部冒出） */
+const PANEL_TAB_ORDER: readonly PanelTab[] = ['community', 'qa', 'trending']
+
+/** 侧栏信息流容器内：列表加载完成后自顶向下滚到底部（与外层整页滚动互不冲突） */
 function animateScrollToBottom(el: HTMLElement, durationMs = 1100): () => void {
   const maxTop = Math.max(0, el.scrollHeight - el.clientHeight)
   if (maxTop < 4) return () => {}
@@ -111,17 +122,17 @@ function RightPanelPostCard({ post, onOpen }: { post: CommunityPost; onOpen: () 
         </div>
         <span className="shrink-0 inline-flex">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary pointer-events-none">
-            <MoreHorizontal className="w-4 h-4" />
+            <GripHorizontalIcon size={16} />
           </span>
         </span>
       </div>
       <div className="text-sm text-muted-foreground leading-relaxed font-body">{truncateBody(post.content)}</div>
       <div className="flex items-center gap-4 pt-1">
         <div className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground">
-          <ThumbsUp className="w-3.5 h-3.5" /> {post.likes}
+          <UpvoteIcon size={14} /> {post.likes}
         </div>
         <div className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground">
-          <MessageCircle className="w-3.5 h-3.5" /> {post.comments}
+          <MessageCircleIcon size={14} /> {post.comments}
         </div>
       </div>
     </button>
@@ -154,6 +165,7 @@ export function RightPanel() {
   const location = useLocation()
   const feedScrollRef = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<PanelTab>('community')
+  const panelSlideDir = useTabSlideDirection(tab, PANEL_TAB_ORDER)
   const [posts, setPosts] = useState<CommunityPost[]>([])
   const [loading, setLoading] = useState(true)
   const [draft, setDraft] = useState('')
@@ -184,7 +196,12 @@ export function RightPanel() {
     }
   }, [fetchParams])
 
-  /** 列表就绪后从顶部滚落到最底部（每次进入首页或切换侧栏标签各播放一次） */
+  /** 与广场「最新在上」相反：侧栏会话区按时间旧→新排，最新在底部，配合滚到底动效 */
+  const sidebarThreadPosts = useMemo(() => {
+    if (posts.length === 0) return posts
+    return [...posts].reverse()
+  }, [posts])
+
   useEffect(() => {
     if (loading) return
     const el = feedScrollRef.current
@@ -195,7 +212,7 @@ export function RightPanel() {
       cancelAnim = animateScrollToBottom(el, 1200)
     }, 80)
     return () => {
-      clearTimeout(id)
+      window.clearTimeout(id)
       cancelAnim?.()
     }
   }, [loading, tab])
@@ -251,8 +268,12 @@ export function RightPanel() {
   }, [posts])
 
   return (
-    <aside className="hidden xl:flex flex-col w-[340px] border-l bg-card h-[calc(100dvh-4rem)] sticky top-16 overflow-hidden backdrop-blur-md border-neutral-100">
-      <Tabs value={tab} onValueChange={(v) => setTab(v as PanelTab)} className="flex flex-col h-full">
+    <div
+      className="flex h-full min-h-0 min-w-0 w-full flex-col border-0 bg-transparent"
+      role="region"
+      aria-label={t('home_layout.community_region_aria')}
+    >
+      <Tabs value={tab} onValueChange={(v) => setTab(v as PanelTab)} className="flex h-full min-h-0 flex-col">
         <div className="px-4 py-3 border-b bg-muted/10 border-neutral-100">
           <TabsList className="grid w-full grid-cols-3 bg-muted/50 p-1.5 rounded-xl">
             <TabsTrigger
@@ -276,38 +297,15 @@ export function RightPanel() {
           </TabsList>
         </div>
 
-        <div
-          ref={feedScrollRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4"
-        >
-          <TabsContent value="community" className="mt-0 space-y-4">
-            {tab === 'community' &&
-              (loading ? (
-                <FeedSkeleton />
-              ) : posts.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground text-xs font-medium font-ui">{t('common.empty', 'No data available')}</div>
-              ) : (
-                posts.map((p) => <RightPanelPostCard key={p.id} post={p} onOpen={goCommunity} />)
-              ))}
-          </TabsContent>
-
-          <TabsContent value="qa" className="mt-0 space-y-4">
-            {tab === 'qa' &&
-              (loading ? (
-                <FeedSkeleton />
-              ) : posts.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground text-xs font-medium font-ui">{t('common.empty', 'No data available')}</div>
-              ) : (
-                posts.map((p) => <RightPanelPostCard key={p.id} post={p} onOpen={goCommunity} />)
-              ))}
-          </TabsContent>
-
-          <TabsContent value="trending" className="mt-0 space-y-3">
-            {tab === 'trending' &&
-              (loading ? (
-                <FeedSkeleton />
-              ) : trendingRows.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground text-xs font-medium font-ui">{t('common.empty', 'No data available')}</div>
+        <div ref={feedScrollRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4">
+          <AnimatedTabPanel tabKey={tab} direction={panelSlideDir} className="min-h-0" innerClassName="min-h-0">
+            {loading ? (
+              <FeedSkeleton />
+            ) : tab === 'trending' ? (
+              trendingRows.length === 0 ? (
+                <div className="py-12 text-center text-xs font-medium font-ui text-muted-foreground">
+                  {t('common.empty', 'No data available')}
+                </div>
               ) : (
                 <div className="space-y-3">
                   {trendingRows.map((item) => (
@@ -315,21 +313,32 @@ export function RightPanel() {
                       key={item.key}
                       type="button"
                       onClick={goCommunity}
-                      className="flex w-full items-center gap-3 p-3.5 rounded-2xl border border-neutral-100 bg-muted/20 group cursor-pointer hover:border-border-hover transition-all text-left"
+                      className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-neutral-100 bg-muted/20 p-3.5 text-left transition-all hover:border-border-hover"
                     >
-                      <span className="w-6 text-sm font-display font-bold text-muted-foreground group-hover:text-primary">{item.rank}</span>
-                      <span className="flex-1 text-sm font-bold text-foreground font-body line-clamp-2">{item.title}</span>
-                      <Badge variant="success" className="text-[10px] font-bold shrink-0">
+                      <span className="w-6 font-display text-sm font-bold text-muted-foreground group-hover:text-primary">{item.rank}</span>
+                      <span className="line-clamp-2 flex-1 font-body text-sm font-bold text-foreground">{item.title}</span>
+                      <Badge variant="success" className="shrink-0 text-[10px] font-bold">
                         {item.delta}
                       </Badge>
                     </button>
                   ))}
                 </div>
-              ))}
-          </TabsContent>
+              )
+            ) : posts.length === 0 ? (
+              <div className="py-12 text-center text-xs font-medium font-ui text-muted-foreground">
+                {t('common.empty', 'No data available')}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {sidebarThreadPosts.map((p) => (
+                  <RightPanelPostCard key={p.id} post={p} onOpen={goCommunity} />
+                ))}
+              </div>
+            )}
+          </AnimatedTabPanel>
         </div>
 
-        <div className="p-4 border-t bg-card mt-auto space-y-3 border-neutral-100">
+        <div className="space-y-3 border-t border-neutral-100 bg-card p-4">
           <div className="relative">
             <textarea
               value={draft}
@@ -345,21 +354,21 @@ export function RightPanel() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 text-text-muted hover:text-primary rounded-full transition-all"
+                className="h-10 w-10 rounded-lg text-text-muted transition-all hover:text-primary"
                 onClick={() => navigate('/community')}
                 title={t('nav.community_square')}
               >
-                <Image className="w-4.5 h-4.5" />
+                <GalleryThumbnailsIcon size={18} />
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 text-text-muted hover:text-primary rounded-full transition-all"
+                className="h-10 w-10 rounded-lg text-text-muted transition-all hover:text-primary"
                 onClick={() => navigate('/community')}
                 title={t('nav.community_square')}
               >
-                <Link2 className="w-4.5 h-4.5" />
+                <LinkIcon size={18} />
               </Button>
             </div>
             <Button
@@ -369,11 +378,12 @@ export function RightPanel() {
               onClick={() => void handlePublish()}
               className="bg-primary hover:bg-primary-hover text-white rounded-xl px-6 h-10 font-bold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
             >
-              {posting ? t('auth_page.submitting') : t('community.post_button')} {!posting && <Send className="w-4 h-4" />}
+              {posting ? t('auth_page.submitting') : t('community.post_button')}{' '}
+              {!posting && <ArrowRightIcon size={16} className="shrink-0" />}
             </Button>
           </div>
         </div>
       </Tabs>
-    </aside>
+    </div>
   )
 }

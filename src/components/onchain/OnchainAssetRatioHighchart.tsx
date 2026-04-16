@@ -117,7 +117,7 @@ export function OnchainAssetRatioHighchart({
         },
       ],
     }
-  }, [rows, i18n.language, t])
+  }, [rows, t])
 
   if (rows.length === 0) {
     return (

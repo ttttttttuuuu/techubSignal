@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react'
+import { BellIcon } from 'lucide-animated'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,8 +10,6 @@ import {
 import { AppLink } from '@/components/layout/RouteTransition'
 import { NOTIFICATIONS_DEMO_PREVIEW } from '@/data/notificationsDemo'
 import { cn } from '@/lib/utils'
-
-const ICON_CLASS = 'h-[1.125rem] w-[1.125rem] stroke-[1.75]'
 
 type NavbarNotificationsMenuProps = {
   /** 与语言切换、工作区按钮统一的触发器样式 */
@@ -38,7 +36,7 @@ export function NavbarNotificationsMenu({ triggerClassName }: NavbarNotification
           aria-label={t('common.notifications')}
           aria-haspopup="menu"
         >
-          <Bell className={ICON_CLASS} aria-hidden />
+          <BellIcon size={18} className="text-muted-foreground" aria-hidden />
           <span
             className="pointer-events-none absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-background"
             aria-hidden

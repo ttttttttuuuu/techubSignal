@@ -8,7 +8,9 @@ const METRICS = [
   { value: 'exchangeFlow', label: '交易所流入/流出', kind: 'coin' as AppIconKind },
   { value: 'activeAddresses', label: '活跃地址', kind: 'activity' as AppIconKind },
   { value: 'addressConcentration', label: '地址集中度', kind: 'target' as AppIconKind },
-] as const;
+] as const
+
+type PanelMetricId = (typeof METRICS)[number]['value']
 
 interface OnchainPanelBlockProps {
   attrs: OnchainPanelAttrs;
@@ -18,13 +20,11 @@ interface OnchainPanelBlockProps {
 export const OnchainPanelBlock: React.FC<OnchainPanelBlockProps> = ({ attrs, onUpdate }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const toggleMetric = (metric: string) => {
-    const current = attrs.metrics || [];
-    const next = current.includes(metric as any)
-      ? current.filter((m) => m !== metric)
-      : [...current, metric as OnchainPanelAttrs['metrics'][number]];
-    onUpdate({ ...attrs, metrics: next });
-  };
+  const toggleMetric = (metric: PanelMetricId) => {
+    const current = attrs.metrics || []
+    const next = current.includes(metric) ? current.filter((m) => m !== metric) : [...current, metric]
+    onUpdate({ ...attrs, metrics: next })
+  }
 
   return (
     <div className="web3-block web3-block--onchain">
@@ -48,7 +48,7 @@ export const OnchainPanelBlock: React.FC<OnchainPanelBlockProps> = ({ attrs, onU
             {METRICS.map((m) => (
               <button
                 key={m.value}
-                className={`web3-metric-btn ${(attrs.metrics || []).includes(m.value as any) ? 'active' : ''}`}
+                className={`web3-metric-btn ${(attrs.metrics || []).includes(m.value) ? 'active' : ''}`}
                 onClick={() => toggleMetric(m.value)}
                 type="button"
               >

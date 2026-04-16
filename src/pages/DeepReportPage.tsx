@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, ChevronDown, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { BookTextIcon, ChevronDownIcon } from 'lucide-animated'
 import { toast } from 'sonner'
-import { AppLink } from '@/components/layout/RouteTransition'
-import { Navbar } from '@/components/layout/Navbar'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { MainShell } from '@/components/layout/MainShell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -196,7 +194,6 @@ function PaywallPanel({
 
 export default function DeepReportPage() {
   const { t, i18n } = useTranslation()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [reportId, setReportId] = useState(DEEP_REPORTS[0]?.id ?? '')
   const [unlocked, setUnlocked] = useState(false)
@@ -236,50 +233,7 @@ export default function DeepReportPage() {
   const showPremiumOnly = report && report.access === 'premium_only'
 
   return (
-    <div className="min-h-screen bg-background flex flex-col font-body selection:bg-primary/20">
-      <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 w-72 bg-card z-[60] shadow-2xl md:hidden flex flex-col"
-            >
-              <div className="p-4 flex justify-between items-center border-b border-border">
-                <AppLink
-                  to="/"
-                  routeTitle={t('nav.all_signals')}
-                  className="flex items-center gap-2 font-display font-bold text-xl"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <div className="w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center text-sm">T</div>
-                  <span>
-                    Techub<span className="text-primary">Signal</span>
-                  </span>
-                </AppLink>
-                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="min-h-11 min-w-11 rounded-xl">
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <Sidebar />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
+    <MainShell>
       <div className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-5 lg:px-8 pb-16 min-w-0">
         <motion.header
           initial={{ opacity: 0, y: 8 }}
@@ -287,7 +241,7 @@ export default function DeepReportPage() {
           className="pt-4 sm:pt-8 pb-5 space-y-3"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs font-ui font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <BookOpen className="w-4 h-4 text-primary shrink-0" />
+            <BookTextIcon size={16} className="shrink-0 text-primary" />
             {t('deep_report_page.badge')}
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -318,7 +272,9 @@ export default function DeepReportPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <span className="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 text-muted-foreground">
+                  <ChevronDownIcon size={16} />
+                </span>
               </div>
               <p className="text-[11px] text-muted-foreground font-ui">{pickerLabel}</p>
             </div>
@@ -456,6 +412,6 @@ export default function DeepReportPage() {
           </motion.div>
         )}
       </div>
-    </div>
+    </MainShell>
   )
 }

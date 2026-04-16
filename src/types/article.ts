@@ -38,6 +38,7 @@ export interface ArticleBlock {
   type: ArticleBlockType
   access: 'free' | 'paid'
   /** 与 techubpro 一致：各 Web3 块 attrs 结构由块类型决定 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 依 `type` 在渲染/编辑器分支中收窄为各 *Attrs
   attrs: Record<string, any>
   content?: unknown
   locked?: boolean

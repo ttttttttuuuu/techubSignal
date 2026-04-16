@@ -1,63 +1,14 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, X } from 'lucide-react'
-import { Navbar } from '@/components/layout/Navbar'
-import { Sidebar } from '@/components/layout/Sidebar'
-import { AppLink } from '@/components/layout/RouteTransition'
-import { Button } from '@/components/ui/button'
+import { motion } from 'framer-motion'
+import { BellIcon } from 'lucide-animated'
+import { MainShell } from '@/components/layout/MainShell'
 import { Card, CardContent } from '@/components/ui/card'
 import { NOTIFICATIONS_DEMO } from '@/data/notificationsDemo'
 
 export default function NotificationsPage() {
   const { t } = useTranslation()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
   return (
-    <div className="min-h-screen bg-background flex flex-col font-body selection:bg-primary/20">
-      <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 z-[60] flex w-72 flex-col bg-card shadow-2xl md:hidden"
-            >
-              <div className="flex items-center justify-between border-b border-border p-4">
-                <AppLink
-                  to="/"
-                  routeTitle={t('nav.all_signals')}
-                  className="flex items-center gap-2 font-display text-xl font-bold"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm text-white">T</div>
-                  <span>
-                    Techub<span className="text-primary">Signal</span>
-                  </span>
-                </AppLink>
-                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="min-h-11 min-w-11">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <Sidebar />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
+    <MainShell>
       <div className="mx-auto w-full max-w-[1280px] flex-1 px-3 pb-12 pt-4 sm:px-5 sm:pt-8 lg:px-8">
         <motion.header
           initial={{ opacity: 0, y: 8 }}
@@ -65,7 +16,7 @@ export default function NotificationsPage() {
           className="mb-8 space-y-2"
         >
           <div className="flex items-center gap-2 text-xs font-ui font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <Bell className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+            <BellIcon size={16} className="shrink-0 text-primary" aria-hidden />
             {t('notifications_page.badge')}
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-balance text-foreground sm:text-3xl">
@@ -100,6 +51,6 @@ export default function NotificationsPage() {
 
         <p className="mt-10 text-center text-xs font-ui text-muted-foreground">{t('notifications_page.data_notice')}</p>
       </div>
-    </div>
+    </MainShell>
   )
 }

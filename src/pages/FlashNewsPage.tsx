@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppLink } from '@/components/layout/RouteTransition'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Clock, X } from 'lucide-react'
-import { Navbar } from '@/components/layout/Navbar'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { motion } from 'framer-motion'
+import { ClockIcon } from 'lucide-animated'
+import { MainShell } from '@/components/layout/MainShell'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -106,7 +103,6 @@ function FeedSkeleton({ loadingLabel }: { loadingLabel: string }) {
 
 export default function FlashNewsPage() {
   const { t, i18n } = useTranslation()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [importantOnly, setImportantOnly] = useState(false)
   const [selectedDayKey, setSelectedDayKey] = useState(() => formatDayKey(new Date()))
@@ -181,50 +177,7 @@ export default function FlashNewsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col font-body selection:bg-primary/20">
-      <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 w-72 bg-card z-[60] shadow-2xl md:hidden flex flex-col"
-            >
-              <div className="p-4 flex justify-between items-center border-b border-border">
-                <AppLink
-                  to="/"
-                  routeTitle={t('nav.all_signals')}
-                  className="flex items-center gap-2 font-display font-bold text-xl"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <div className="w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center text-sm">T</div>
-                  <span>
-                    Techub<span className="text-primary">Signal</span>
-                  </span>
-                </AppLink>
-                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="min-h-11 min-w-11">
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <Sidebar />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
+    <MainShell>
       <div className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-5 lg:px-8 pb-12 w-full min-w-0">
         <motion.header
           initial={{ opacity: 0, y: 8 }}
@@ -232,7 +185,7 @@ export default function FlashNewsPage() {
           className="pt-4 sm:pt-8 pb-6 space-y-2"
         >
           <div className="flex items-center gap-2 text-xs font-ui font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <Clock className="w-4 h-4 text-primary shrink-0" />
+            <ClockIcon size={16} className="shrink-0 text-primary" />
             {t('flash_news_page.badge')}
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-balance text-foreground">
@@ -416,6 +369,6 @@ export default function FlashNewsPage() {
 
         <p className="mt-10 text-center text-xs text-muted-foreground font-ui">{t('flash_news_page.data_notice')}</p>
       </div>
-    </div>
+    </MainShell>
   )
 }

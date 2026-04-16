@@ -10,6 +10,8 @@
   --font-display: "Clash Grotesk", system-ui, sans-serif;
   --font-body: "Satoshi", system-ui, sans-serif;
   --font-ui: "Manrope", system-ui, sans-serif;
+  /** 顶栏 Logo 字标专用：Anton（Grotesk），其余导航仍用 font-ui */
+  --font-grotesk: "Anton", ui-sans-serif, system-ui, sans-serif;
 
   /* 核心颜色映射 */
   --color-primary: var(--th-primary);
@@ -38,6 +40,13 @@
 
   /* 增加一个 hover 边框色变量 */
   --color-border-hover: var(--border-hover);
+
+  /* 纯白底页面：略加强的阴影层级，避免卡片与页面融在一起 */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 14px -2px rgb(0 0 0 / 0.08);
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 8px 20px -6px rgb(0 0 0 / 0.09);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.05), 0 10px 28px -6px rgb(0 0 0 / 0.11);
+  /* 主卡片：双层柔和投影 */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -6px rgb(0 0 0 / 0.09);
 }
 
 /* 
@@ -48,8 +57,8 @@
 */
 @layer base {
   :root {
-    /* 背景色: 亮色模式默认柔和米白 #FAF9F6 */
-    --bg-page: #FAF9F6; 
+    /* 页面背景：纯白（与卡片分离靠阴影与边框） */
+    --bg-page: #ffffff;
     --bg-card: #FFFFFF;
     --bg-popover: #FFFFFF;
     --bg-muted: #F4F4F5;

@@ -1,20 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavWithTransition } from '@/components/layout/RouteTransition'
 import { motion } from 'framer-motion'
 import {
-  Flame,
-  LayoutGrid,
-  List,
-  PartyPopper,
-  Search,
-  Sparkles,
-} from 'lucide-react'
+  FlameIcon,
+  BlocksIcon,
+  ListIcon,
+  PartyPopperIcon,
+  SearchIcon,
+  SparklesIcon,
+} from 'lucide-animated'
 import { Navbar } from '@/components/layout/Navbar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { KolMacProfileCard } from '@/components/kol/KolMacProfileCard'
 import { KolTrackBar } from '@/components/kol/KolTrackBar'
 import { KolSubscribeModal } from '@/components/kol/KolSubscribeModal'
 import { localizeKolCategoryLabel } from '@/i18n/kolCategoryLabel'
@@ -29,6 +30,9 @@ import type { KolSummary, KolTrack } from '@/types/kol'
 /** 与 techubpro KOLCirclePage 一致的列模板 */
 const KOL_LIST_GRID =
   '48px minmax(160px,1fr) minmax(96px,1fr) minmax(96px,1fr) minmax(104px,1fr) minmax(280px,292px)'
+
+/** 列表区域 min-w-[900px]：主内容区小于此宽度时自动改用卡片网格，避免横向滚动 */
+const KOL_LIST_MIN_SHELL_PX = 904
 
 const btnFollow =
   'box-border inline-flex h-[34px] w-32 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors'
@@ -46,7 +50,7 @@ function ListSkeleton({ loadingLabel }: { loadingLabel: string }) {
       {Array.from({ length: 7 }).map((_, i) => (
         <div
           key={i}
-          className="grid min-h-[4.25rem] items-center gap-2 rounded-xl border border-border bg-card px-4 py-3.5"
+          className="grid min-h-[4.25rem] items-center gap-2 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm ring-1 ring-black/[0.03]"
           style={{ gridTemplateColumns: KOL_LIST_GRID }}
         >
           <Skeleton className="h-3 w-5 rounded" />
@@ -78,7 +82,7 @@ function GridSkeleton({ loadingLabel }: { loadingLabel: string }) {
       aria-label={loadingLabel}
     >
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="min-h-[220px] rounded-2xl border border-border bg-card p-3.5">
+        <div key={i} className="min-h-[220px] rounded-2xl border border-border bg-card p-3.5 shadow-sm ring-1 ring-black/[0.03]">
           <Skeleton className="mb-3 h-14 w-full rounded-xl" />
           <Skeleton className="mx-auto mb-2 h-3 w-[58%] rounded" />
           <Skeleton className="mx-auto mb-3 h-2.5 w-3/4 rounded" />
@@ -94,8 +98,11 @@ function GridSkeleton({ loadingLabel }: { loadingLabel: string }) {
 }
 
 export default function KolViewsPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navWithTransition = useNavWithTransition()
+  const kolLayoutShellRef = useRef<HTMLElement>(null)
+  /** KOL 主内容区可用宽度；0 表示尚未测量，按「不足以列表」处理以免首屏横向滚动 */
+  const [kolShellWidth, setKolShellWidth] = useState(0)
   const [track, setTrack] = useState('all')
   const [categoryTracks, setCategoryTracks] = useState<KolTrack[]>([])
   const [categoriesLoading, setCategoriesLoading] = useState(true)
@@ -119,7 +126,7 @@ export default function KolViewsPage() {
         label: localizeKolCategoryLabel(tr.label),
       })),
     ],
-    [t, categoryTracks, i18n.language],
+    [t, categoryTracks],
   )
 
   useEffect(() => {
@@ -149,6 +156,29 @@ export default function KolViewsPage() {
   useEffect(() => {
     void fetchKols(track)
   }, [fetchKols, track])
+
+  const measureKolShell = useCallback(() => {
+    const el = kolLayoutShellRef.current
+    if (!el) return
+    setKolShellWidth(Math.round(el.getBoundingClientRect().width))
+  }, [])
+
+  useLayoutEffect(() => {
+    measureKolShell()
+  }, [measureKolShell])
+
+  useEffect(() => {
+    const el = kolLayoutShellRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => measureKolShell())
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [measureKolShell])
+
+  const wideEnoughForList = kolShellWidth >= KOL_LIST_MIN_SHELL_PX
+  /** 用户偏好为列表但宽度不足时，自动用网格，避免出现横向滚动条 */
+  const effectiveViewMode: 'list' | 'grid' =
+    viewMode === 'grid' || !wideEnoughForList ? 'grid' : 'list'
 
   const requireAuth = useCallback(
     (action: () => void) => {
@@ -208,9 +238,9 @@ export default function KolViewsPage() {
   }
 
   const rankIcon = (idx: number) => {
-    if (idx === 0) return <PartyPopper className="h-5 w-5 text-amber-500" aria-hidden />
-    if (idx === 1) return <Sparkles className="h-5 w-5 text-slate-400" aria-hidden />
-    if (idx === 2) return <Flame className="h-5 w-5 text-amber-800" aria-hidden />
+    if (idx === 0) return <PartyPopperIcon size={20} className="text-amber-500" aria-hidden />
+    if (idx === 1) return <SparklesIcon size={20} className="text-slate-400" aria-hidden />
+    if (idx === 2) return <FlameIcon size={20} className="text-amber-800" aria-hidden />
     return <span className="text-base font-bold text-muted-foreground">{idx + 1}</span>
   }
 
@@ -230,7 +260,7 @@ export default function KolViewsPage() {
       <Navbar />
 
       <div className="mx-auto flex max-w-[1280px] flex-1">
-        <main className="min-w-0 flex-1 px-3 py-4 sm:px-5 lg:px-6">
+        <main ref={kolLayoutShellRef} className="min-w-0 flex-1 px-3 py-4 sm:px-5 lg:px-6">
           {loginHint && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
@@ -271,8 +301,8 @@ export default function KolViewsPage() {
           </div>
 
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex max-w-md flex-1 items-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2">
-              <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <div className="relative flex max-w-md flex-1 items-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2 shadow-sm ring-1 ring-black/[0.03]">
+              <SearchIcon size={14} className="shrink-0 text-muted-foreground" aria-hidden />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -306,28 +336,32 @@ export default function KolViewsPage() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={cn('h-9 w-9 rounded-md', viewMode === 'list' && 'bg-primary/15 text-primary')}
-                title={t('kol.view_list')}
+                className={cn('h-9 w-9 rounded-md', effectiveViewMode === 'list' && 'bg-primary/15 text-primary')}
+                title={
+                  viewMode === 'list' && !wideEnoughForList
+                    ? `${t('kol.view_list')} — ${t('kol.view_list_auto_grid_hint')}`
+                    : t('kol.view_list')
+                }
                 onClick={() => toggleViewMode('list')}
               >
-                <List className="h-4 w-4" />
+                <ListIcon size={16} />
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={cn('h-9 w-9 rounded-md', viewMode === 'grid' && 'bg-primary/15 text-primary')}
+                className={cn('h-9 w-9 rounded-md', effectiveViewMode === 'grid' && 'bg-primary/15 text-primary')}
                 title={t('kol.view_grid')}
                 onClick={() => toggleViewMode('grid')}
               >
-                <LayoutGrid className="h-4 w-4" />
+                <BlocksIcon size={16} />
               </Button>
             </div>
           </div>
 
           <div>
             {loading ? (
-              viewMode === 'grid' ? (
+              effectiveViewMode === 'grid' ? (
                 <GridSkeleton loadingLabel={t('nav.route_loading_data')} />
               ) : (
                 <div className="overflow-x-auto">
@@ -337,12 +371,12 @@ export default function KolViewsPage() {
                 </div>
               )
             ) : error ? (
-              <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
+              <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center shadow-sm ring-1 ring-black/[0.03]">
                 <p className="text-sm text-muted-foreground">{error}</p>
                 <Button onClick={() => void fetchKols(track)}>{t('kol.retry')}</Button>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
+              <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center shadow-sm ring-1 ring-black/[0.03]">
                 <p className="text-sm text-muted-foreground">
                   {search.trim() ? t('kol.search_no_result', { q: search.trim() }) : t('kol.empty')}
                 </p>
@@ -354,13 +388,13 @@ export default function KolViewsPage() {
                   <Button
                     size="sm"
                     className="font-semibold"
-                    onClick={() => navWithTransition('/community', t('nav.community_square'))}
+                    onClick={() => navWithTransition('/creator/apply', t('kol.become_creator'))}
                   >
                     {t('kol.become_creator')}
                   </Button>
                 )}
               </div>
-            ) : viewMode === 'list' ? (
+            ) : effectiveViewMode === 'list' ? (
               <div className="overflow-x-auto">
                 <div className="flex min-w-[900px] flex-col gap-2">
                   <div
@@ -391,7 +425,7 @@ export default function KolViewsPage() {
                           if (e.key === 'Enter') navWithTransition(`/kol/profile/${kol.id}`, kol.name)
                         }}
                         onClick={() => navWithTransition(`/kol/profile/${kol.id}`, kol.name)}
-                        className="grid cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-4 py-3.5 transition-all hover:-translate-y-px hover:border-primary"
+                        className="grid cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm ring-1 ring-black/[0.03] transition-all hover:-translate-y-px hover:border-primary hover:shadow-md"
                         style={{ gridTemplateColumns: KOL_LIST_GRID }}
                       >
                         <span
@@ -539,129 +573,27 @@ export default function KolViewsPage() {
                 {filtered.map((kol) => {
                   const badge = badgeStyle(kol.badge)
                   const priceNum = Number(kol.price) || 0
+                  const categoryTags = (kol.categories || []).map((c) => ({
+                    id: c.id,
+                    label: localizeKolCategoryLabel(c.name),
+                  }))
                   return (
-                    <motion.div
+                    <KolMacProfileCard
                       key={kol.id}
-                      layout
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      whileHover={{ y: -4 }}
-                      onClick={() => navWithTransition(`/kol/profile/${kol.id}`, kol.name)}
-                      className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:border-primary hover:shadow-lg"
-                    >
-                      <div
-                        className="relative h-14"
-                        style={{
-                          background: `linear-gradient(135deg, ${badge.bg}4d, ${badge.bg}1a, var(--bg-muted))`,
-                        }}
-                      >
-                        <div
-                          className={cn(
-                            'absolute bottom-0 left-1/2 flex h-16 w-16 -translate-x-1/2 translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-[3px] border-card text-2xl font-bold text-white',
-                            !kol.avatar && 'bg-gradient-to-br',
-                          )}
-                          style={
-                            kol.avatar
-                              ? undefined
-                              : { backgroundImage: `linear-gradient(135deg, ${badge.bg}99, ${badge.bg})` }
-                          }
-                        >
-                          {kol.avatar ? (
-                            <img src={kol.avatar} alt="" loading="lazy" className="h-full w-full object-cover" />
-                          ) : (
-                            kol.name.charAt(0)
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex flex-1 flex-col px-4 pb-4 pt-6 text-center">
-                        <div className="flex flex-wrap items-center justify-center gap-1.5">
-                          <span className="font-display text-base font-bold text-foreground">{kol.name}</span>
-                          <span
-                            className="rounded px-1.5 py-px text-[10px] font-semibold"
-                            style={{ backgroundColor: `${badge.bg}33`, color: badge.bg }}
-                          >
-                            {badge.label}
-                          </span>
-                        </div>
-                        {(kol.categories || []).length > 0 && (
-                          <div className="mt-1.5 flex flex-wrap justify-center gap-1">
-                            {(kol.categories || []).map((cat) => (
-                              <span
-                                key={cat.id}
-                                className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
-                              >
-                                {localizeKolCategoryLabel(cat.name)}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <p className="mb-3 mt-2 line-clamp-2 flex-1 text-xs leading-relaxed text-muted-foreground">
-                          {kol.description || t('kol.no_bio')}
-                        </p>
-                        <div className="mb-3 flex justify-around border-y border-border py-2.5 text-center">
-                          <div>
-                            <div className="text-[15px] font-bold text-foreground">
-                              {(kol.subscribers || 0).toLocaleString()}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">{t('kol.th_subscribers')}</div>
-                          </div>
-                          <div>
-                            <div className="text-[15px] font-bold text-foreground">
-                              {(kol.followers || 0).toLocaleString()}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">{t('kol.th_followers')}</div>
-                          </div>
-                          <div>
-                            <div
-                              className={cn(
-                                'text-[15px] font-bold',
-                                priceNum ? 'text-primary' : 'text-muted-foreground',
-                              )}
-                            >
-                              {priceNum ? `$${priceNum}` : t('common.free')}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">{t('kol.th_price')}</div>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            type="button"
-                            variant={kol.is_following ? 'outline' : 'default'}
-                            className="h-10 flex-1 rounded-[10px] text-[13px] font-semibold"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleFollow(kol.id)
-                            }}
-                          >
-                            {kol.is_following ? t('community_square.following') : `+ ${t('community_square.follow')}`}
-                          </Button>
-                          {kol.is_subscribed ? (
-                            <span className="flex h-10 flex-1 items-center justify-center rounded-[10px] border border-emerald-500/30 bg-emerald-500/10 text-[13px] font-semibold text-emerald-600">
-                              {t('kol.subscribed')}
-                            </span>
-                          ) : (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              className={cn(
-                                'h-10 flex-1 rounded-[10px] text-[13px] font-semibold',
-                                priceNum > 0
-                                  ? 'border-amber-500/50 text-amber-600 hover:bg-amber-500/10'
-                                  : 'border-emerald-500/50 text-emerald-600 hover:bg-emerald-500/10',
-                              )}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                requireAuth(() => setSubscribeTarget(kol))
-                              }}
-                            >
-                              {priceNum > 0
-                                ? `$${priceNum}${t('common.per_month')}`
-                                : t('kol.subscribe_free')}
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
+                      kol={kol}
+                      badge={badge}
+                      priceNum={priceNum}
+                      categoryTags={categoryTags}
+                      onOpenProfile={() => navWithTransition(`/kol/profile/${kol.id}`, kol.name)}
+                      onFollow={(e) => {
+                        e.stopPropagation()
+                        handleFollow(kol.id)
+                      }}
+                      onSubscribe={(e) => {
+                        e.stopPropagation()
+                        requireAuth(() => setSubscribeTarget(kol))
+                      }}
+                    />
                   )
                 })}
               </div>

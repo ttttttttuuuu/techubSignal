@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 type AppBootLoadingProps = {
@@ -10,6 +11,8 @@ type AppBootLoadingProps = {
   /** fixed：全屏路由过渡；absolute：嵌入父级 relative 容器（如 Meme 图库） */
   position?: 'fixed' | 'absolute'
   className?: string
+  /** 底部可点击区域（如「开发中」页的返回首页）；absolute 时父层为 pointer-events-none，此处会恢复点击 */
+  footer?: ReactNode
 }
 
 /**
@@ -21,6 +24,7 @@ export function AppBootLoading({
   subtitle,
   position = 'fixed',
   className,
+  footer,
 }: AppBootLoadingProps) {
   const pos =
     position === 'fixed'
@@ -54,9 +58,10 @@ export function AppBootLoading({
           {title}
         </div>
       </div>
-      <p className="max-w-sm text-center text-[11px] font-medium uppercase leading-relaxed tracking-[0.26em] text-muted-foreground">
+      <p className="max-w-md text-pretty text-center text-[11px] font-medium uppercase leading-relaxed tracking-[0.26em] text-muted-foreground">
         {subtitle}
       </p>
+      {footer ? <div className="pointer-events-auto mt-6">{footer}</div> : null}
     </div>
   )
 }

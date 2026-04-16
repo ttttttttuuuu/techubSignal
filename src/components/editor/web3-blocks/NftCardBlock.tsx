@@ -7,7 +7,9 @@ const DETAILS = [
   { value: 'holders', label: '持有量' },
   { value: 'rarity', label: '稀有度' },
   { value: 'history', label: '历史价格' },
-] as const;
+] as const
+
+type DetailId = (typeof DETAILS)[number]['value']
 
 interface NftCardBlockProps {
   attrs: NftCardAttrs;
@@ -15,13 +17,11 @@ interface NftCardBlockProps {
 }
 
 export const NftCardBlock: React.FC<NftCardBlockProps> = ({ attrs, onUpdate }) => {
-  const toggleDetail = (detail: string) => {
-    const current = attrs.showDetails || [];
-    const next = current.includes(detail as any)
-      ? current.filter((d) => d !== detail)
-      : [...current, detail as NftCardAttrs['showDetails'] extends (infer U)[] | undefined ? U : never];
-    onUpdate({ ...attrs, showDetails: next as NftCardAttrs['showDetails'] });
-  };
+  const toggleDetail = (detail: DetailId) => {
+    const current = attrs.showDetails || []
+    const next = current.includes(detail) ? current.filter((d) => d !== detail) : [...current, detail]
+    onUpdate({ ...attrs, showDetails: next })
+  }
 
   return (
     <div className="web3-block web3-block--nft">
@@ -61,7 +61,7 @@ export const NftCardBlock: React.FC<NftCardBlockProps> = ({ attrs, onUpdate }) =
               <button
                 key={d.value}
                 type="button"
-                className={`web3-metric-btn ${(attrs.showDetails || []).includes(d.value as any) ? 'active' : ''}`}
+                className={`web3-metric-btn ${(attrs.showDetails || []).includes(d.value) ? 'active' : ''}`}
                 onClick={() => toggleDetail(d.value)}
               >
                 {d.label}

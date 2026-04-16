@@ -9,6 +9,9 @@ export interface CommunityUser {
   points: number
   circles: number
   is_following?: boolean
+  /** 与 techubpro `/auth/me` 对齐：认证创作者 */
+  is_creator?: boolean
+  creator_specialties?: string[]
 }
 
 export type CommunityPostType = 'alpha' | 'signal' | 'analysis' | 'discussion' | 'news'

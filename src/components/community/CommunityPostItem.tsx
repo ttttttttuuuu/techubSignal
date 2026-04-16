@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Heart, MessageCircle, Bookmark, Share2, Check, Smile } from 'lucide-react'
+import {
+  HeartIcon,
+  MessageCircleIcon,
+  BookmarkIcon,
+  LinkIcon,
+  CheckIcon,
+  SmileIcon,
+} from 'lucide-animated'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -47,7 +54,7 @@ function EmojiPicker({ onSelect }: { onSelect: (e: string) => void }) {
   return (
     <div ref={ref} className="relative shrink-0">
       <Button type="button" variant="ghost" size="icon" className="size-8 rounded-md" onClick={() => setOpen((o) => !o)}>
-        <Smile className="size-4 text-muted-foreground" />
+        <SmileIcon size={16} className="text-muted-foreground" />
       </Button>
       {open && (
         <div className="absolute bottom-full left-0 z-[80] mb-2 max-h-48 w-[220px] overflow-y-auto rounded-xl border border-border bg-popover p-2 shadow-xl">
@@ -367,7 +374,7 @@ export function CommunityPostItem({
               )}
               onClick={() => requireAuth(() => onLike(post.id))}
             >
-              <Heart className={cn('size-4', liked && 'fill-primary text-primary')} />
+              <HeartIcon size={16} className={cn(liked && 'text-primary')} />
               {likes}
             </button>
             <button
@@ -381,7 +388,7 @@ export function CommunityPostItem({
                 setShowAll(false)
               }}
             >
-              <MessageCircle className="size-4" />
+              <MessageCircleIcon size={16} />
               {commentsLoaded ? allComments.length : post.comments}
             </button>
             <button
@@ -392,7 +399,7 @@ export function CommunityPostItem({
               )}
               onClick={() => requireAuth(() => onSave?.(post.id))}
             >
-              <Bookmark className={cn('size-4', saved && 'fill-primary text-primary')} />
+              <BookmarkIcon size={16} className={cn(saved && 'text-primary')} />
               {saved ? t('comm.saved') : t('comm.save')}
             </button>
             <button
@@ -403,7 +410,7 @@ export function CommunityPostItem({
               )}
               onClick={handleShare}
             >
-              {copied ? <Check className="size-4" /> : <Share2 className="size-4" />}
+              {copied ? <CheckIcon size={16} /> : <LinkIcon size={16} />}
               {copied ? t('comm.copied') : t('comm.share')}
             </button>
           </div>

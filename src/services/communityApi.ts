@@ -8,55 +8,14 @@ import type {
   PaginatedResponse,
   RecommendedUser,
 } from '@/types/community'
-import i18n from '@/i18n/config'
-
-const baseUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api'
-const apiKey = (import.meta.env.VITE_API_KEY as string | undefined) || ''
-
-function acceptLanguageHeader(): string {
-  const lng = i18n.language || 'zh-CN'
-  if (lng === 'zh-HK') return 'zh-HK, zh-TW;q=0.9, en;q=0.8'
-  if (lng.startsWith('zh')) return 'zh-CN, zh;q=0.9, en;q=0.8'
-  return 'en-US, en;q=0.9'
-}
-
-function authHeaders(): HeadersInit {
-  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null
-  const h: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Accept-Language': acceptLanguageHeader(),
-  }
-  if (token) h.Authorization = `Bearer ${token}`
-  if (apiKey) h['X-API-Key'] = apiKey
-  return h
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function unwrap<T>(raw: any): T {
-  if (raw && typeof raw === 'object' && 'code' in raw && 'data' in raw && raw.code !== undefined) {
-    return (raw.data !== null && raw.data !== undefined ? raw.data : raw) as T
-  }
-  return raw as T
-}
+import { apiJsonFetch } from '@/lib/apiRequest'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${baseUrl}${path.startsWith('/') ? path : `/${path}`}`, {
-    ...init,
-    headers: { ...authHeaders(), ...(init?.headers || {}) },
-  })
-  const text = await res.text()
-  let json: unknown = {}
-  try {
-    json = text ? JSON.parse(text) : {}
-  } catch {
-    throw new Error(`Invalid JSON (${res.status})`)
-  }
-  if (!res.ok) {
-    const msg = (json as { message?: string })?.message || res.statusText
-    throw new Error(msg || `HTTP ${res.status}`)
-  }
-  return unwrap<T>(json)
+  return apiJsonFetch<T>(path, init)
 }
+
+/** 并发挂载时合并为单次 /auth/me，避免瀑布重复请求 */
+let getCurrentUserPending: Promise<CommunityUser> | null = null
 
 function normalizeUser(raw: unknown): CommunityUser {
   if (!raw || typeof raw !== 'object') {
@@ -72,6 +31,10 @@ function normalizeUser(raw: unknown): CommunityUser {
     points: Number(r.points ?? 0),
     circles: Number(r.circles ?? 0),
     is_following: r.is_following as boolean | undefined,
+    is_creator: r.is_creator as boolean | undefined,
+    creator_specialties: Array.isArray(r.creator_specialties)
+      ? (r.creator_specialties as string[])
+      : undefined,
   }
 }
 
@@ -112,8 +75,13 @@ const q = (p: Record<string, string | number | undefined>) =>
   ).toString()
 
 export async function getCurrentUser(): Promise<CommunityUser> {
-  const data = await request<unknown>('/auth/me', { method: 'GET' })
-  return normalizeUser(data)
+  if (getCurrentUserPending) return getCurrentUserPending
+  getCurrentUserPending = request<unknown>('/auth/me', { method: 'GET' })
+    .then(normalizeUser)
+    .finally(() => {
+      getCurrentUserPending = null
+    })
+  return getCurrentUserPending
 }
 
 export async function getPosts(
@@ -266,5 +234,23 @@ export async function unlikeComment(
 ): Promise<{ liked: boolean }> {
   return request(`/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/like`, {
     method: 'DELETE',
+  })
+}
+
+export async function deletePost(postId: string): Promise<void> {
+  await request(`/posts/${encodeURIComponent(postId)}`, { method: 'DELETE' })
+}
+
+export async function updateUser(
+  userId: string,
+  data: Partial<{
+    username: string
+    avatar: string
+    creator_specialties: string[]
+  }>,
+): Promise<unknown> {
+  return request(`/users/${encodeURIComponent(userId)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
   })
 }

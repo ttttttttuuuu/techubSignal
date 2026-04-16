@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="react" />
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string
@@ -10,5 +11,5 @@ interface ImportMeta {
 }
 
 declare module 'pretext' {
-  export const MeasureText: React.FC<{ children: (measuredRef: any) => React.ReactNode }>;
+  export const MeasureText: React.FC<{ children: (measuredRef: React.RefObject<HTMLElement | null>) => React.ReactNode }>
 }

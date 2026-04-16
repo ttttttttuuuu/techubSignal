@@ -13,6 +13,12 @@ interface FearGreedData {
   history: { label: string; value: number }[];
 }
 
+interface FearGreedApiItem {
+  value: number
+  label?: string
+  timestamp?: number
+}
+
 function getLabel(value: number): string {
   if (value < 25) return '极度恐惧';
   if (value < 45) return '恐惧';
@@ -41,14 +47,13 @@ export const FearGreedRender: React.FC<FearGreedRenderProps> = ({ attrs }) => {
         const days = attrs.showHistory ? (attrs.timeRange === '7d' ? 7 : attrs.timeRange === '30d' ? 30 : 90) : 1;
         const res = await fetch(`${apiBaseUrl()}/market/fear-greed?days=${days}`);
         if (!res.ok) throw new Error(`API error: ${res.status}`);
-        const raw = await res.json();
-        if (cancelled) return;
-        // raw is array of {value, label, timestamp}
-        const current = raw[0];
-        const history = raw.slice(1).map((item: any) => ({
-          label: item.label || new Date(item.timestamp).toLocaleDateString('zh-CN'),
+        const raw = (await res.json()) as FearGreedApiItem[]
+        if (cancelled) return
+        const current = raw[0]
+        const history = raw.slice(1).map((item) => ({
+          label: item.label || new Date(item.timestamp ?? 0).toLocaleDateString('zh-CN'),
           value: item.value,
-        }));
+        }))
         setData({
           value: current.value,
           label: getLabel(current.value),

@@ -1,4 +1,4 @@
-import { Languages } from "lucide-react"
+import { LanguagesIcon } from 'lucide-animated'
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
@@ -8,8 +8,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-
-const ICON_CLASS = "h-[1.125rem] w-[1.125rem] stroke-[1.75]"
 
 type LanguageToggleProps = {
   /** 与导航栏通知、工作区按钮统一时传入相同 className */
@@ -37,7 +35,7 @@ export function LanguageToggle({ triggerClassName }: LanguageToggleProps) {
           aria-label={t('common.language')}
           aria-haspopup="menu"
         >
-          <Languages className={ICON_CLASS} aria-hidden />
+          <LanguagesIcon size={18} className="text-muted-foreground" aria-hidden />
           <span className="sr-only">{t('common.language')}</span>
         </Button>
       </DropdownMenuTrigger>

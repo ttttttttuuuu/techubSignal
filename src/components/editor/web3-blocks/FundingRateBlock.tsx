@@ -16,7 +16,9 @@ const EXCHANGES = [
   { value: 'okx', label: 'OKX' },
   { value: 'bybit', label: 'Bybit' },
   { value: 'bitget', label: 'Bitget' },
-] as const;
+] as const
+
+type ExchangeId = (typeof EXCHANGES)[number]['value']
 
 interface FundingRateBlockProps {
   attrs: FundingRateAttrs;
@@ -32,13 +34,11 @@ export const FundingRateBlock: React.FC<FundingRateBlockProps> = ({ attrs, onUpd
     onUpdate({ ...attrs, symbols: next });
   };
 
-  const toggleExchange = (exchange: string) => {
-    const current = attrs.exchanges || [];
-    const next = current.includes(exchange as any)
-      ? current.filter((e) => e !== exchange)
-      : [...current, exchange as FundingRateAttrs['exchanges'][number]];
-    onUpdate({ ...attrs, exchanges: next });
-  };
+  const toggleExchange = (exchange: ExchangeId) => {
+    const current = attrs.exchanges || []
+    const next = current.includes(exchange) ? current.filter((e) => e !== exchange) : [...current, exchange]
+    onUpdate({ ...attrs, exchanges: next })
+  }
 
   const symbolCount = (attrs.symbols || []).length;
   const exchangeCount = (attrs.exchanges || []).length;
@@ -71,7 +71,7 @@ export const FundingRateBlock: React.FC<FundingRateBlockProps> = ({ attrs, onUpd
             {EXCHANGES.map((e) => (
               <button
                 key={e.value}
-                className={`web3-metric-btn ${(attrs.exchanges || []).includes(e.value as any) ? 'active' : ''}`}
+                className={`web3-metric-btn ${(attrs.exchanges || []).includes(e.value) ? 'active' : ''}`}
                 onClick={() => toggleExchange(e.value)}
                 type="button"
               >

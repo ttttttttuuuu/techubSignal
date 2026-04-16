@@ -1,7 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Editor } from '@tiptap/react';
-import { AppAnimatedIcon } from '@/components/icons/AppAnimatedIcon';
-import { useTranslation } from 'react-i18next';
+import { Editor } from '@tiptap/react'
+import { AppAnimatedIcon } from '@/components/icons/AppAnimatedIcon'
+import { useTranslation } from 'react-i18next'
+
+/** `@tiptap/extension-link` 在运行时注入，此处补足类型以便去掉 `any` */
+type EditorChain = ReturnType<Editor['chain']>
+type ChainWithLink = EditorChain & {
+  setLink: (opts: { href: string }) => EditorChain
+  unsetLink: () => EditorChain
+}
 
 interface EditorToolbarProps {
   editor: Editor | null;
@@ -60,8 +67,8 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
     if (!url) {
       editor.chain().focus().unsetLink?.().run();
     } else {
-      const href = url.startsWith('http') ? url : `https://${url}`;
-      (editor.chain().focus() as any).setLink({ href }).run();
+      const href = url.startsWith('http') ? url : `https://${url}`
+      ;(editor.chain().focus() as ChainWithLink).setLink({ href }).run()
     }
     setShowLinkInput(false);
     setLinkUrl('');
@@ -118,7 +125,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
               className={`editor-toolbar-btn ${isLinkActive ? 'active' : ''}`}
               onClick={() => {
                 if (isLinkActive) {
-                  (editor.chain().focus() as any).unsetLink?.().run();
+                  ;(editor.chain().focus() as ChainWithLink).unsetLink().run()
                 } else {
                   setShowLinkInput(v => !v);
                   setLinkUrl(editor.getAttributes('link').href || '');
